@@ -189,6 +189,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <div id="tab1" style="display:none"></div>
     <div id="tab2" style="display:none"></div>
     <div id="tab3" style="display:none"></div>
+    <div id="tab4" style="display:none"></div>
     <div class="dim" style="text-align:center;margin-top:16px;font-size:11px">Веб-версия для iPhone · Разработчик: Саня Жук</div>
   </div>
 </div>
@@ -351,10 +352,10 @@ var ACH=[["first_win","Первая победа","Выиграть первую
 function checkAch(){ACH.forEach(function(a){if(!prof.achievements[a[0]]&&a[4]()){prof.achievements[a[0]]=Date.now();setTimeout(function(){toast("🏅 Достижение: "+a[1]);sfx("win")},900)}})}
 // ---------------- вкладки профиля ----------------
 var profTab=0;
-function setTab(i){profTab=i;var n=["Профиль","Статистика","Достижения","Аккаунт"];
+function setTab(i){profTab=i;var n=["Профиль","Статистика","Достижения","Друзья","Аккаунт"];
   $("profTabs").innerHTML=n.map(function(t,k){return '<span class="'+(k==i?"on":"")+'" onclick="setTab('+k+')">'+t+'</span>'}).join("");
-  for(var k=0;k<4;k++)$("tab"+k).style.display=k==i?"":"none";
-  if(i==1)renderStats();if(i==2)renderAch();if(i==3)renderAccount();if(i==0)renderSetup()}
+  for(var k=0;k<5;k++)$("tab"+k).style.display=k==i?"":"none";
+  if(i==1)renderStats();if(i==2)renderAch();if(i==3){renderFriends();loadFriends()}if(i==4)renderAccount();if(i==0)renderSetup()}
 function renderStats(){
   var t=tot(),rate=t.games?Math.round(t.wins*100/t.games):0;
   var h='<div class="panel"><h2>Всего</h2><div class="kpis"><div><b>'+t.games+'</b>партий</div><div><b>'+t.wins+'</b>побед</div><div><b>'+rate+'%</b>побед</div>'+
@@ -425,7 +426,7 @@ function loggedIn(d){
   if(sp&&sg>=lg){adoptProf(sp);toast("Вы вошли — профиль загружен ✔")}
   else{cloudSync();toast("Вы вошли — профиль сохранён в аккаунт ✔")}
   afterLogin()}
-function afterLogin(){flushCloud();updCoins();setTab(3)}
+function afterLogin(){flushCloud();updCoins();setTab(4)}
 function accAuth(kind){var e=($("accEmail").value||"").trim(),p=$("accPass").value||"";if(!e||!p){toast("Введите почту и пароль");return}
   $("accMsg").textContent="Секунду…";api(kind,{email:e,password:p,name:me.name,playerId:me.id,profile:profOut(),platform:platform()},loggedIn)}
 function accLogout(){if(!confirm("Выйти из аккаунта? Профиль останется в аккаунте, а на этом устройстве начнётся новый пустой профиль."))return;
@@ -443,7 +444,7 @@ function renderAccount(){var h;
       '<input id="accEmail" type="email" placeholder="Почта" autocomplete="email" style="margin-bottom:8px;user-select:text;-webkit-user-select:text"><input id="accPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" style="user-select:text;-webkit-user-select:text">'+
       '<div class="row" style="margin-top:10px"><button style="flex:1" onclick="accAuth(\'login\')">Войти</button><button class="sec" style="flex:1" onclick="accAuth(\'register\')">Создать аккаунт</button></div>'+
       '<div id="gBtn" style="margin-top:10px;display:flex;justify-content:center"></div><div id="accMsg" class="dim" style="margin-top:6px;text-align:center"></div></div>';
-  $("tab3").innerHTML=h;if(!acc)googleBtn()}
+  $("tab4").innerHTML=h;if(!acc)googleBtn()}
 /** Кнопка «Войти через Google» — если на сервере указан GOOGLE_CLIENT_ID. */
 function googleBtn(){
   function draw(){if(!gcfg||!gcfg.google||!$("gBtn"))return;
@@ -451,7 +452,7 @@ function googleBtn(){
       google.accounts.id.renderButton($("gBtn"),{theme:"filled_black",size:"large",text:"signin_with",locale:"ru"})}catch(e){}}
     if(window.google&&google.accounts)go();else{var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.onload=go;document.head.appendChild(sc)}}
   if(gcfg)draw();else api("ping",null,function(d){gcfg=d||{};draw()})}
-setTimeout(function(){flushCloud();cloudSync()},3000);window.addEventListener("online",function(){flushCloud();cloudSync()});
+setTimeout(function(){flushCloud();cloudSync();checkGifts()},3000);window.addEventListener("online",function(){flushCloud();cloudSync()});
 function goAddr(){var a=$("addrIn").value.trim();if(!a)return;if(a.indexOf(":")<0)a+=":"+(location.port||47779);
   location.href="http://"+a+"/?join=1&id="+encodeURIComponent(me.id)+"&n="+encodeURIComponent(me.name)+"&a="+encodeURIComponent(me.avatar)}
 
@@ -736,10 +737,40 @@ function meBar(extra){
 }
 var GIFTS=["🌹","🍺","☕","🍰","🎁","🏆","💎","🍀","🧸","🍾","🎂","💐"];
 function deckLabel(st){return Math.floor(st/10)==99?"своя колода":(themeOf(st)?themeOf(st).name:"классика")}
-function copyDeck(p){var s=seatInfo(p);if(Math.floor(s.deckStyle/10)==99){if(!s.custom){toast("Хост на старой версии — колоду не передал");return}store.set("kz_custom",JSON.stringify(s.custom))}
-  store.set("kz_deck",String(s.deckStyle||0));
-  overlay("");toast("Теперь у вас такая же колода, как у "+s.name+" 🃏");if(st)render();if(lobby&&!st)renderLobby();cloudLater();
+function copyDeck(p){var s=seatInfo(p);copyDeckFrom(s.name,s.deckStyle||0,s.custom)}
+function copyDeckFrom(who,style,custom){if(Math.floor(style/10)==99){if(!custom){toast("У игрока старая версия — колоду он не передал");return}store.set("kz_custom",JSON.stringify(custom))}
+  store.set("kz_deck",String(style||0));
+  overlay("");toast("Теперь у вас такая же колода, как у "+who+" 🃏");if(st)render();if(lobby&&!st)renderLobby();cloudLater();
   if(lobby&&!lobby.started)send(helloMsg())}
+// ---------------- друзья через сервер: свежая статистика, колода, подарки ----------------
+var fcards={},floading=false;
+function fname(id){var c=fcards[id],f=prof.friends[id]||{};return (c&&c.name)||f.name||"Друг"}
+function loadFriends(){checkGifts();var ids=Object.keys(prof.friends||{});if(!ids.length||floading)return;floading=true;
+  api("friends",{ids:ids},function(d,c){floading=false;if(c==200&&d.friends){for(var k in d.friends)fcards[k]=d.friends[k]}if(profTab==3&&$("tab3").style.display!="none")renderFriends()})}
+function ftot(p){var t={games:0,wins:0,losses:0,draws:0};for(var k in (p&&p.stats)||{}){var b=p.stats[k];t.games+=b.games|0;t.wins+=b.wins|0;t.losses+=b.losses|0;t.draws+=b.draws|0}return t}
+function renderFriends(){var fr=prof.friends||{},ids=Object.keys(fr).sort(function(a,b){return (fr[b].lastSeen||0)-(fr[a].lastSeen||0)});
+  if(!ids.length){$("tab3").innerHTML='<div class="panel dim">Друзья появятся здесь после игры по сети. Свежая статистика друга приходит с сервера, отсюда же можно взять его колоду и отправить подарок.</div>';return}
+  $("tab3").innerHTML=(floading?'<div class="dim" style="margin:0 0 6px">Обновляю данные друзей…</div>':'')+ids.map(function(id){var f=fr[id],c=fcards[id]||{};
+    return '<div class="panel row" style="gap:10px;cursor:pointer;margin-bottom:6px" onclick="openFriend(\''+esc(id)+'\')">'+avHtml({avatar:c.avatar||f.avatar,avatarImg:c.avatarImg||f.avatarImg},"")+
+      '<div style="flex:1;text-align:left"><b>'+esc(fname(id))+'</b><div class="dim" style="font-size:12px">вместе '+(f.games|0)+' игр · счёт '+(f.myWins|0)+':'+(f.theirWins|0)+(fcards[id]?' · 🏅 '+Object.keys(c.achievements||{}).length:'')+'</div></div></div>'}).join("")}
+function openFriend(id){var f=prof.friends[id]||{},c=fcards[id],n=fname(id),h=avHtml({avatar:(c&&c.avatar)||f.avatar,avatarImg:(c&&c.avatarImg)||f.avatarImg},"");
+  var b='<div class="dim" style="margin:6px 0">Вместе сыграно: '+(f.games|0)+'. Ваши победы: '+(f.myWins|0)+', его/её: '+(f.theirWins|0)+'</div>';
+  if(c){var t=ftot(c),rate=t.games?Math.round(t.wins*100/t.games):0;
+    b+='<div style="margin:6px 0">🪙 '+(c.coins|0)+' · 🎮 '+t.games+' · 🏆 '+t.wins+' ('+rate+'%) · 🤡 '+t.losses+' · 🤝 '+t.draws+'</div>';
+    [["durak","🃏 Дурак"],["polish","🇵🇱 Польский"],["poker","♠ Покер"]].forEach(function(g){var x=(c.stats||{})[g[0]+":bots"]||{},y=(c.stats||{})[g[0]+":friends"]||{},n2=(x.games|0)+(y.games|0);if(n2)b+='<div class="dim">'+g[1]+': '+n2+' игр, '+((x.wins|0)+(y.wins|0))+' побед</div>'});
+    var gs=Object.keys(c.gifts||{});if(gs.length)b+='<div style="margin-top:4px">Подарки: '+gs.map(function(g){return g+"×"+c.gifts[g]}).join(" ")+'</div>';
+    var ach=Object.keys(c.achievements||{});b+='<div style="margin:6px 0"><b>Достижения ('+ach.length+' из '+ACH.length+')</b><div style="font-size:22px">'+ACH.filter(function(a){return c.achievements[a[0]]}).map(function(a){return a[3]}).join(" ")+'</div></div>';
+    var style=(c.deckBack|0)*10+(c.deckFace|0);
+    b+='<div class="dim" style="margin:6px 0">Колода: «'+esc(deckLabel(style))+'»</div>'+(style!=myDeck()||Math.floor(style/10)==99?'<button class="blue" style="width:100%;margin-bottom:8px" onclick="kzFDeck(\''+esc(id)+'\')">🃏 Взять такую же колоду</button>':'')}
+  else b+='<div class="dim">'+(floading?"Загружаю свежие данные…":"На сервере данных нет — друг ещё не обновил игру.")+'</div>';
+  overlay('<div class="row" style="justify-content:center">'+h+'<h2 style="margin:0 8px">'+esc(n)+'</h2></div>'+b+
+    '<div class="dim">Подарить (дойдёт через интернет):</div><div class="gifts">'+GIFTS.map(function(g){return '<span onclick="kzFGift(\''+esc(id)+'\',\''+g+'\')">'+g+'</span>'}).join("")+'</div><br><button class="sec" onclick="overlay(\'\')">Закрыть</button>')}
+window.kzFDeck=function(id){var c=fcards[id];if(c)copyDeckFrom(fname(id),(c.deckBack|0)*10+(c.deckFace|0),c.custom)};
+window.kzFGift=function(id,g){overlay("");api("gift",{from:me.id,name:me.name,to:id,gift:g},function(d,c){if(c!=200){toast(d.error||"Не отправилось");return}
+  prof.counters["gifts_sent"]=(prof.counters["gifts_sent"]|0)+1;checkAch();saveProf();sfx("win");toast(g+" отправлен: "+fname(id))})};
+function checkGifts(){api("gifts",{playerId:me.id},function(d,c){if(c!=200||!d.gifts||!d.gifts.length)return;var by={};
+  d.gifts.forEach(function(x){prof.gifts[x.gift]=(prof.gifts[x.gift]|0)+1;var w=x.name||"Друг";by[w]=(by[w]||"")+x.gift});checkAch();saveProf();sfx("win");
+  toast(Object.keys(by).map(function(w){return w+" дарит вам "+by[w]}).join("; "))})}
 function openPlayer(p){var s=seatInfo(p),c=s.profile;
   overlay('<div class="row" style="justify-content:center">'+avHtml(s,"")+'<h2 style="margin:0 8px">'+esc(s.name)+'</h2></div>'+
     (c?'<div style="margin:8px 0">🪙 '+c.coins+' · 🎮 '+c.games+' · 🏆 '+c.wins+' · 🤡 '+c.fools+'</div>':(s.bot?'<div class="dim">бот</div>':''))+
