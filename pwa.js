@@ -3,16 +3,25 @@
  * Подключается после основного скрипта index.html и подменяет сеть:
  *  • хозяин — стол (GameHost из Kotlin, собран в kozyr-core.js) крутится прямо на этой странице;
  *  • гости соединяются с хозяином напрямую (WebRTC, без интернета и без сервера);
- *    адреса передаются QR-кодами: хозяин показывает код → гость сканирует → гость показывает ответ → хозяин сканирует.
+ *    есть интернет — гость сканирует один QR стола, телефоны договариваются через сервер (kozyr-cloud, /api/signal);
+ *    нет интернета — обмен кодами: хозяин показывает код → гость сканирует → гость показывает ответ → хозяин сканирует.
+ *  Гость, у которого пропала связь (iPhone свернул Safari, погас экран, страница перезагрузилась), сам возвращается на своё место.
  * Сообщения — тот же JSON, что у Android-хоста по WebSocket, поэтому весь интерфейс игры общий.
  */
 "use strict";
 (function () {
-  var VERSION = "1.26";
+  var VERSION = "1.28";
   var mode = null;          // null | "host" | "guest"
   var hostObj = null, localLink = null, peers = [], pending = null;
   var guestPc = null, guestDc = null;
   var camGranted = false, scanStream = null, scanTimer = 0;
+  var room = null, pollT = 0, pollFails = 0;            // хозяин: код стола для подключения через сервер
+  var guestRoom = null, guestKey = "", guestTry = 0, guestT = 0, lastRx = 0, leaving = false;
+  function rid(n) { var a = "abcdefghijkmnpqrstuvwxyz23456789", s = ""; for (var i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s }
+  function sig(q, body) {
+    return fetch(CLOUD + "/api/signal" + (q || ""), body ? { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) } : {})
+      .then(function (r) { if (!r.ok) throw new Error("сервер " + r.status); return r.json() });
+  }
 
   function core() {
     var g = window.kozyrCore;
@@ -83,7 +92,10 @@
   }
 
   // ---------------------------------------------------------------- WebRTC и коды
-  function newPc() { return new RTCPeerConnection({ iceServers: [] }) }
+  function newPc() {
+    // с интернетом STUN подсказывает внешний адрес (помогает, если телефоны в разных подсетях); без него — только локальная сеть
+    return new RTCPeerConnection({ iceServers: navigator.onLine ? [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }] : [] });
+  }
 
   function gathered(pc) {
     return new Promise(function (res) {
@@ -146,39 +158,91 @@
     } catch (e) { alert("Не удалось создать стол: " + e.message); return }
     mode = "host"; peers = []; pending = null;
     localLink = hostObj.join(function (t) { var m; try { m = JSON.parse(t) } catch (e) { return } window.onMsg(m) }, function () {});
+    room = rid(6); pollFails = 0; poll();
     hello();
     keepAwake();
     warmCamera();
   };
 
-  window.kzInvite = function () {
-    if (mode != "host") return;
-    if (pending && pending.pc && !pending.link) { try { pending.pc.close() } catch (e) {} }
-    var pc = newPc(), dc = pc.createDataChannel("kz", { ordered: true });
-    var peer = { pc: pc, dc: dc, link: null };
-    pending = peer;
-    overlay('<h2>Приглашение</h2><div class="dim">Готовлю код…</div>');
+  /** Новый гость (или вернувшийся): соединение готово — сажаем его за стол. */
+  function attach(peer) {
+    var pc = peer.pc, dc = peer.dc;
     dc.onopen = function () {
       peer.link = hostObj.join(function (t) { if (dc.readyState == "open") { try { dc.send(t) } catch (e) {} } },
         function () { setTimeout(function () { try { pc.close() } catch (e) {} }, 800) });
       peers.push(peer); if (pending === peer) pending = null;
-      overlay(""); toast("Игрок подключился 🎉"); sfx("win");
+      if (peer.manual) overlay("");
+      sfx("win");
     };
     dc.onmessage = function (e) { if (peer.link) peer.link.receive(e.data) };
-    dc.onclose = function () { if (peer.link) peer.link.disconnect(); peers = peers.filter(function (p) { return p !== peer }) };
+    dc.onclose = function () { if (peer.link) peer.link.disconnect(); peer.link = null; peers = peers.filter(function (p) { return p !== peer }) };
     pc.onconnectionstatechange = function () {
-      if (pc.connectionState == "failed" && !peer.link) overlay('<h2>Не соединилось</h2><div class="dim">Проверьте, что оба телефона в одной Wi‑Fi сети или на одной точке доступа, и пригласите ещё раз.</div><br><button onclick="kzInvite()">Пригласить ещё раз</button> <button class="sec" onclick="overlay(\'\')">Закрыть</button>');
+      if (pc.connectionState == "failed" || pc.connectionState == "closed") { if (peer.link) { peer.link.disconnect(); peer.link = null } peers = peers.filter(function (p) { return p !== peer }) }
+    };
+  }
+
+  /** Хозяин ждёт гостей через сервер: гость кладёт предложение (offer), хозяин отвечает (answer). */
+  function poll() {
+    clearTimeout(pollT);
+    if (mode != "host" || !room) return;
+    sig("?room=" + room + "&to=host").then(function (d) {
+      pollFails = 0;
+      (d.messages || []).forEach(function (m) { if (m.body && m.body.offer) answerGuest(m.from, m.body.offer) });
+    }).catch(function () { pollFails++ }).then(function () {
+      pollT = setTimeout(poll, pollFails ? Math.min(15000, 3000 * pollFails) : 2000);
+    });
+  }
+  function answerGuest(from, offer) {
+    var pc = newPc(), peer = { pc: pc, dc: null, link: null };
+    pc.ondatachannel = function (e) { peer.dc = e.channel; attach(peer) };
+    pc.setRemoteDescription({ type: "offer", sdp: offer }).then(function () { return pc.createAnswer() })
+      .then(function (a) { return pc.setLocalDescription(a) }).then(function () { return gathered(pc) })
+      .then(function () { return sig("", { room: room, to: from, from: "host", body: { answer: pc.localDescription.sdp } }) })
+      .catch(function (e) { log("answer", e); try { pc.close() } catch (x) {} });
+    setTimeout(function () { if (!peer.link) { try { pc.close() } catch (e) {} } }, 40000);
+  }
+
+  function roomUrl(r) { return location.href.split("#")[0].split("?")[0] + "#r=" + r }
+
+  /** Пригласить: QR стола (гость наводит камеру — и он за столом). Без интернета — обмен кодами. */
+  window.kzInvite = function () {
+    var r = mode == "host" ? room : guestRoom;
+    if (!r) return;
+    var u = roomUrl(r);
+    overlay('<h2>📱 Позвать за стол</h2>' +
+      '<div class="dim" style="margin-bottom:6px">Друг наводит камеру iPhone на код (или в «Козыре» → «Присоединиться»). Нужен интернет на обоих телефонах. Вылетевший игрок по этому же коду вернётся на своё место.</div>' +
+      codeBox(u, u) +
+      '<div class="dim" style="margin-top:6px">Код стола: <b style="color:var(--gold);font-size:16px">' + r.toUpperCase() + '</b></div>' +
+      (mode == "host" ? (pollFails ? '<div class="banner" style="margin-top:8px;text-align:left">Нет связи с сервером — без интернета приглашайте обменом кодами ниже.</div>' : '') +
+        '<details style="margin-top:8px;text-align:left"><summary class="dim">Нет интернета? Обмен кодами по Wi‑Fi</summary><br><button class="sec" style="width:100%" onclick="kzInviteManual()">🔁 Обменяться кодами</button></details>' : '') +
+      '<br><button class="sec" onclick="overlay(\'\')">Закрыть</button>');
+    sticky();
+  };
+
+  /** Запасной путь без интернета: хозяин показывает код, гость отвечает своим. */
+  window.kzInviteManual = function () {
+    if (mode != "host") return;
+    if (pending && pending.pc && !pending.link) { try { pending.pc.close() } catch (e) {} }
+    var pc = newPc(), dc = pc.createDataChannel("kz", { ordered: true });
+    var peer = { pc: pc, dc: dc, link: null, manual: true };
+    pending = peer;
+    overlay('<h2>Приглашение</h2><div class="dim">Готовлю код…</div>'); sticky();
+    attach(peer);
+    var fail = pc.onconnectionstatechange;
+    pc.onconnectionstatechange = function () {
+      fail();
+      if (pc.connectionState == "failed" && pending === peer) { overlay('<h2>Не соединилось</h2><div class="dim">Проверьте, что оба телефона в одной Wi‑Fi сети или на одной точке доступа, и пригласите ещё раз.</div><br><button onclick="kzInviteManual()">Пригласить ещё раз</button> <button class="sec" onclick="overlay(\'\')">Закрыть</button>'); sticky() }
     };
     warmCamera().then(function () { return pc.createOffer() }).then(function (o) { return pc.setLocalDescription(o) })
       .then(function () { return gathered(pc) }).then(function () {
         if (pending !== peer) return;
         var code = pack(pc.localDescription.sdp, "o");
-        overlay('<h2>➕ Пригласить игрока</h2>' + (noNet(code) ? NONET : "") +
-          '<div class="dim" style="margin-bottom:6px"><b>1.</b> Гость открывает «Козырь» → «Присоединиться» и наводит камеру на этот код (или обычной камерой iPhone).</div>' +
+        overlay('<h2>🔁 Обмен кодами</h2>' + (noNet(code) ? NONET : "") +
+          '<div class="dim" style="margin-bottom:6px"><b>1.</b> Гость открывает «Козырь» → «Присоединиться» и наводит камеру на этот код.</div>' +
           codeBox(code, joinUrl(code)) +
           '<div class="dim" style="margin:10px 0 6px"><b>2.</b> Гость покажет свой код — отсканируйте его:</div>' +
           '<button style="width:100%" onclick="kzScanAnswer()">📷 Сканировать ответ гостя</button><br><br>' +
-          '<button class="sec" onclick="kzCancel()">Отмена</button>');
+          '<button class="sec" onclick="kzCancel()">Отмена</button>'); sticky();
       }).catch(function (e) { overlay('<h2>Ошибка</h2><div class="dim">' + esc(e.message || e) + '</div><br><button class="sec" onclick="overlay(\'\')">Закрыть</button>') });
   };
 
@@ -190,15 +254,16 @@
       if (!d || d.r != "a") { toast("Это не ответ гостя — отсканируйте код с его экрана"); kzScanAnswer(); return }
       overlay('<h2>Соединяю…</h2><div class="dim">Секунду</div>');
       peer.pc.setRemoteDescription({ type: "answer", sdp: toSdp(d) }).catch(function (e) {
-        overlay('<h2>Не получилось</h2><div class="dim">' + esc(e.message || e) + '</div><br><button onclick="kzInvite()">Пригласить ещё раз</button>');
+        overlay('<h2>Не получилось</h2><div class="dim">' + esc(e.message || e) + '</div><br><button onclick="kzInviteManual()">Пригласить ещё раз</button>');
       });
       setTimeout(function () {
-        if (!peer.link && pending === peer) overlay('<h2>Не соединилось</h2><div class="dim">Телефоны не видят друг друга. Оба должны быть в одной Wi‑Fi сети или на точке доступа одного из телефонов. Иногда помогает выключить и включить Wi‑Fi.</div><br><button onclick="kzInvite()">Пригласить ещё раз</button> <button class="sec" onclick="overlay(\'\')">Закрыть</button>');
+        if (!peer.link && pending === peer) overlay('<h2>Не соединилось</h2><div class="dim">Телефоны не видят друг друга. Оба должны быть в одной Wi‑Fi сети или на точке доступа одного из телефонов. Иногда помогает выключить и включить Wi‑Fi.</div><br><button onclick="kzInviteManual()">Пригласить ещё раз</button> <button class="sec" onclick="overlay(\'\')">Закрыть</button>');
       }, 15000);
     });
   };
 
   function closeHost() {
+    clearTimeout(pollT); room = null;
     try { hostObj && hostObj.close() } catch (e) {}
     peers.forEach(function (p) { try { p.pc.close() } catch (e) {} });
     if (pending) { try { pending.pc.close() } catch (e) {} }
@@ -213,23 +278,87 @@
   };
 
   function joinWith(text) {
+    text = String(text || "").trim();
+    var rm = text.match(/#r=([a-z0-9]{4,10})/i) || (/^[a-z0-9]{6}$/i.test(text) ? [0, text] : null);
+    if (rm) { joinRoom(rm[1].toLowerCase()); return }
     var d = unpack(text);
     if (!d || d.r != "o") {
       if (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(text)) { location.href = text; return }   // QR из Android-приложения
       toast("Это не код стола"); return;
     }
+    joinManual(d);
+  }
+
+  /** Гость через сервер: предложение хозяину, ждём ответ. Связь пропала — повторяем сами. */
+  function joinRoom(r) {
+    dropGuest(); leaving = false;
+    mode = "guest"; guestRoom = r; guestTry = 0;
+    store.set("kz_last", JSON.stringify({ rtc: r, t: Date.now() }));
+    overlay('<h2>Подключаюсь…</h2><div class="dim">Стол ' + r.toUpperCase() + '</div><br><button class="sec" onclick="kzExit()">Отмена</button>'); sticky();
+    guestConnect();
+  }
+  function guestConnect() {
+    clearTimeout(guestT);
+    if (mode != "guest" || !guestRoom || leaving) return;
+    if (guestPc) { try { guestPc.close() } catch (e) {} }
+    guestTry++;
+    var pc = newPc(), dc = pc.createDataChannel("kz", { ordered: true }), key = "g" + rid(8), r = guestRoom, done = false;
+    guestPc = pc; guestDc = null; guestKey = key;
+    function again(why) {
+      if (done || guestPc !== pc || mode != "guest" || leaving) return;
+      done = true; try { pc.close() } catch (e) {}
+      if (window.connInd) connInd(2);
+      if (guestTry == 3) toast(why || "Хозяин стола не отвечает — пробую ещё…");
+      if (guestTry >= 2 && !camGranted) warmCamera();   // Safari показывает адрес телефона в сети только после разрешения камеры
+      guestT = setTimeout(guestConnect, Math.min(6000, 1500 * guestTry));
+    }
+    dc.onopen = function () {
+      guestDc = dc; guestTry = 0; lastRx = Date.now(); overlay(""); if (window.connInd) connInd(1);
+      store.set("kz_last", JSON.stringify({ rtc: r, t: Date.now() }));
+      hello();
+    };
+    dc.onmessage = function (ev) { lastRx = Date.now(); var m; try { m = JSON.parse(ev.data) } catch (x) { return } window.onMsg(m) };
+    dc.onclose = function () { if (guestDc === dc) guestDc = null; again("Связь со столом прервалась — переподключаюсь…") };
+    pc.onconnectionstatechange = function () { if (pc.connectionState == "failed") again() };
+    pc.createOffer().then(function (o) { return pc.setLocalDescription(o) }).then(function () { return gathered(pc) })
+      .then(function () { return sig("", { room: r, to: "host", from: key, body: { offer: pc.localDescription.sdp } }) })
+      .then(function () {
+        var t0 = Date.now();
+        (function wait() {
+          if (done || guestPc !== pc) return;
+          if (Date.now() - t0 > 20000) { again(); return }
+          sig("?room=" + r + "&to=" + key).then(function (d) {
+            var m = (d.messages || []).filter(function (x) { return x.body && x.body.answer })[0];
+            if (m) pc.setRemoteDescription({ type: "answer", sdp: m.body.answer }).catch(function () { again() });
+            else setTimeout(wait, 1000);
+          }).catch(function () { setTimeout(wait, 2500) });
+        })();
+        setTimeout(function () { if (!guestDc && !done && guestPc === pc) again() }, 35000);
+      }).catch(function () { again("Нет интернета — жду связь…") });
+  }
+  // тишина больше 12 с (хозяин пингует раз в 4 с) — связь мертва, переподключаемся
+  setInterval(function () {
+    if (mode == "guest" && guestDc && guestDc.readyState == "open" && Date.now() - lastRx > 12000) { try { guestDc.close() } catch (e) {} }
+  }, 3000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState != "visible" || mode != "guest" || !guestRoom) return;
+    if (!guestDc || guestDc.readyState != "open" || Date.now() - lastRx > 6000) { guestTry = 0; guestConnect() }
+  });
+
+  /** Без интернета: ответ на код хозяина. */
+  function joinManual(d) {
     dropGuest();
     mode = "guest";
     var pc = newPc(); guestPc = pc;
     overlay('<h2>Подключаюсь…</h2><div class="dim">Готовлю ответ для хозяина</div>');
     pc.ondatachannel = function (e) {
       var dc = e.channel; guestDc = dc;
-      dc.onopen = function () { overlay(""); hello() };
-      dc.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data) } catch (x) { return } window.onMsg(m) };
+      dc.onopen = function () { overlay(""); lastRx = Date.now(); hello() };
+      dc.onmessage = function (ev) { lastRx = Date.now(); var m; try { m = JSON.parse(ev.data) } catch (x) { return } window.onMsg(m) };
       dc.onclose = function () {
         if (mode != "guest" || guestDc !== dc) return;
         guestDc = null;
-        overlay('<h2>Связь с хозяином потеряна</h2><div class="dim">Попросите хозяина нажать «➕» и отсканируйте его код ещё раз — вы вернётесь на своё место.</div><br>' +
+        overlay('<h2>Связь с хозяином потеряна</h2><div class="dim">Попросите хозяина нажать «📱» и отсканируйте его код ещё раз — вы вернётесь на своё место.</div><br>' +
           '<button onclick="kzJoin()">📷 Сканировать код хозяина</button> <button class="sec" onclick="kzExit()">Выйти</button>');
       };
     };
@@ -248,15 +377,18 @@
   }
 
   function dropGuest() {
-    if (guestDc) { try { guestDc.close() } catch (e) {} }
-    if (guestPc) { try { guestPc.close() } catch (e) {} }
+    clearTimeout(guestT);
+    var pc = guestPc, dc = guestDc;
     guestDc = null; guestPc = null;
+    if (dc) { try { dc.close() } catch (e) {} }
+    if (pc) { try { pc.close() } catch (e) {} }
     if (mode == "guest") mode = null;
   }
-  window.kzExit = function () { overlay(""); dropGuest(); mode = null; lobby = null; st = null; show("rooms") };
+  function forgetGuest() { leaving = true; guestRoom = null; store.set("kz_last", ""); if (window.connInd) connInd(0) }
+  window.kzExit = function () { overlay(""); forgetGuest(); dropGuest(); mode = null; lobby = null; st = null; show("rooms") };
 
   // ---------------------------------------------------------------- подмена сети index.html
-  function hello() { window.send({ t: "hello", id: me.id, name: me.name, avatar: me.avatar, version: PROTO, deckStyle: myDeck(), profile: card() }) }
+  function hello() { window.send(helloMsg()) }
 
   // онлайн-комнаты (index.html: onlineRoom/ONLINE) идут обычным WebSocket — как у страницы Android-хоста
   var origSend = window.send, origConnect = window.connect, origLeave = window.leave;
@@ -276,6 +408,7 @@
       closeHost();
     } else if (mode == "guest") {
       window.send({ t: "leave" });
+      forgetGuest();
       setTimeout(dropGuest, 300);
     }
     mode = null; lobby = null; st = null; overlay(""); show("rooms");
@@ -283,7 +416,7 @@
   var origOnMsg = window.onMsg;
   window.onMsg = function (m) {
     if (m.t == "closed") {
-      if (mode == "guest") dropGuest();
+      if (mode == "guest") { forgetGuest(); dropGuest() }
       if (mode == "host") closeHost();
       mode = null;
     }
@@ -303,14 +436,18 @@
     var panel = box.parentNode;
     if (mode == "host") {
       panel.style.display = "";
-      box.innerHTML = '<button style="width:100%" onclick="kzInvite()">➕ Пригласить игрока</button>' +
-        '<div class="dim" style="margin-top:6px">Каждого гостя приглашайте по очереди: вы показываете код, он — свой ответ. Все — в одной Wi‑Fi сети или на точке доступа одного телефона, интернет не нужен.</div>';
+      box.innerHTML = '<button style="width:100%" onclick="kzInvite()">📱 Пригласить игроков (QR)</button>' +
+        '<div class="dim" style="margin-top:6px">Гости наводят камеру на QR — и они за столом. Код стола: <b style="color:var(--gold)">' + (room || "").toUpperCase() + '</b>.<br>' +
+        '⚠️ Стол живёт на этом телефоне: не закрывайте и не сворачивайте Safari, пока идёт игра — иначе у всех пропадёт связь.</div>';
+    } else if (mode == "guest" && guestRoom) {
+      panel.style.display = "";
+      box.innerHTML = '<button class="sec" style="width:100%" onclick="kzInvite()">📱 Позвать ещё друга (QR стола)</button>';
     } else panel.style.display = "none";
   };
   var origRender = window.render;
   window.render = function () {
     origRender();
-    var b = $("kzInvBtn"); if (b) b.style.display = mode == "host" && !online() ? "flex" : "none";
+    var b = $("qrBtn"); if (b) b.style.display = online() || mode == "host" || (mode == "guest" && guestRoom) ? "flex" : "none";
   };
 
   // ---------------------------------------------------------------- главный экран
@@ -324,16 +461,17 @@
       '<button class="blue" style="width:100%;padding:16px" onclick="kzJoin()">📷 Присоединиться к столу</button>' +
       '<button class="sec" style="width:100%;margin-top:10px;padding:16px" onclick="show(\'online\')">🌐 Играть онлайн (через интернет)</button>' +
       '<div class="panel" style="margin-top:14px"><h2>Как играть вместе</h2><div class="dim" style="font-size:14px;line-height:1.45">' +
-      '1. Все телефоны — в одной Wi‑Fi сети или на точке доступа одного из телефонов. Интернет не нужен.<br>' +
-      '2. Один жмёт «Создать стол», в лобби — «➕ Пригласить игрока» и показывает QR-код.<br>' +
-      '3. Гость жмёт «Присоединиться», наводит камеру на код, потом показывает хозяину свой код — хозяин сканирует. Готово!<br>' +
+      '1. Один жмёт «Создать стол», в лобби — «📱 Пригласить игроков» и показывает QR-код.<br>' +
+      '2. Гость наводит камеру на код (или «Присоединиться к столу») — и он за столом. Нужен интернет (хватит мобильного).<br>' +
+      '3. Вылетел или свернул игру — «Козырь» сам вернёт вас на ваше место.<br>' +
+      'Без интернета: все в одной Wi‑Fi сети, приглашение — «Обмен кодами».<br>' +
       '4. С ботами можно играть и одному: «Создать стол» → «+ Бот» → «Начать игру».<br><br>' +
       'Если стол создал Android с приложением «Козырь» — просто наведите камеру iPhone на QR-код в его лобби.</div></div>' +
       '<div class="dim" style="text-align:center;font-size:11px">Веб-версия ' + VERSION + '</div>' +
       '</div>';
-    var g = $("game").querySelector(".top");
-    if (g && !$("kzInvBtn")) { var b = document.createElement("div"); b.className = "ib"; b.id = "kzInvBtn"; b.style.display = "none"; b.textContent = "➕"; b.title = "Пригласить / вернуть игрока"; b.onclick = window.kzInvite; g.insertBefore(b, g.children[2]) }
   }
+  var origShowInvite = window.showInvite;
+  window.showInvite = function () { if (online()) origShowInvite(); else window.kzInvite() };
   var origShow = window.show;
   window.show = function (id) {
     origShow(id);
@@ -343,8 +481,13 @@
   function start() {
     buildHome();
     var h = location.hash;
-    if (h.indexOf("#j=") == 0) { pendingJoin = h; try { history.replaceState(null, "", location.pathname) } catch (e) {} }
+    if (h.indexOf("#j=") == 0 || h.indexOf("#r=") == 0) { pendingJoin = h; try { history.replaceState(null, "", location.pathname) } catch (e) {} }
     if (!me.name) show("setup"); else show("rooms");
+    // вылетели из-за стола (страницу выгрузили, перезапустили) — возвращаемся сами
+    if (pendingJoin === null && me.name) {
+      var l = null; try { l = JSON.parse(store.get("kz_last")) } catch (e) {}
+      if (l && Date.now() - l.t < 3 * 3600e3) { if (l.rtc) joinRoom(l.rtc); else if (l.room) resumeTable() }
+    }
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function (e) { log("sw", e) });
   }
   start();
