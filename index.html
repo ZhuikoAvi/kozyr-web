@@ -215,7 +215,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <button id="onlineCreateBtn" style="width:100%;margin:0 0 10px;padding:16px" onclick="onlineCreate()">➕ Создать комнату</button>
     <div id="onlineList" class="list"></div>
     <div class="panel"><h2>Адрес сервера</h2><div class="row"><input id="onlineIn" placeholder="ссылка от хозяина сервера"><button onclick="onlineSet()">→</button></div>
-      <div class="dim" style="margin-top:6px">Онлайн-комнаты держит компьютер хозяина («Козырь-онлайн»). Он присылает ссылку — откройте её или вставьте сюда, адрес запомнится. Играть можно с iPhone, Android и ПК, из любой сети, пока его компьютер включён.</div></div>
+      <div class="dim" style="margin-top:6px">Комнаты работают на постоянном сервере, включать компьютер не нужно. Играть можно с iPhone, Android и ПК из любой сети. Если друг держит комнаты у себя на ПК («Козырь-онлайн») — вставьте сюда его ссылку.</div></div>
   </div>
 </div>
 
@@ -521,8 +521,10 @@ function joinRoom(r){
 }
 
 // ---------------- онлайн: комнаты на сервере хозяина (Козырь-онлайн на ПК + туннель в интернет) ----------------
-var KZ_WEB="https://zhuikoavi.github.io/kozyr-web/", KZ_DISK="https://yadi.sk/d/cXV0uHcvnpufew";
-var ONLINE=store.get("kz_online")||"", onlineRoom=null, pendingRoom=null, onlineTried=false;
+var KZ_WEB="https://zhuikoavi.github.io/kozyr-web/", KZ_DISK="https://yadi.sk/d/cXV0uHcvnpufew",
+  KZ_ROOMS="https://kozyr-online.ddelvenelder.workers.dev"; // постоянный сервер комнат (Cloudflare, папка online/)
+var ONLINE=store.get("kz_online")||KZ_ROOMS, onlineRoom=null, pendingRoom=null, onlineTried=false;
+if(/trycloudflare\.com|lhr\.life|serveo/.test(ONLINE))ONLINE=KZ_ROOMS; // временный адрес туннеля с ПК
 function homeScr(){var o=onlineRoom;onlineRoom=null;return o?"online":(window.KZ_ONLINE_HERE?"online":"rooms")}
 function normOnline(t){t=String(t||"").trim();var m=t.match(/[?#&]online=([^&#\s]+)/);if(m)t=decodeURIComponent(m[1]);var r=t.match(/[?#&]room=([a-z0-9]+)/);if(r)pendingRoom=r[1];
   if(!t)return "";if(!/^https?:\/\//.test(t))t="https://"+t;var a=t.match(/^(https?:\/\/[^\/?#]+)/);return a?a[1]:""}
@@ -552,8 +554,9 @@ function loadOnline(){
     stt.textContent="Сервер: "+(d.server||ONLINE.replace(/^https?:\/\//,""))+" · комнат "+d.rooms.length+" из "+(d.max||20)};
   x.onerror=x.ontimeout=function(){
     if(!onlineTried){onlineTried=true;stt.textContent="Сервер не отвечает, ищем новый адрес…";
-      discoverOnline(function(u){if(u&&u!=ONLINE){setOnline(u);loadOnline()}else{l.innerHTML="";stt.innerHTML="Сервер не отвечает — компьютер хозяина выключен или адрес сменился. Попросите свежую ссылку."}});return}
-    l.innerHTML="";stt.innerHTML="Сервер не отвечает — компьютер хозяина выключен или адрес сменился. Попросите свежую ссылку."};
+      if(ONLINE!=KZ_ROOMS&&!window.KZ_ONLINE_HERE){setOnline(KZ_ROOMS);loadOnline();return}
+      discoverOnline(function(u){if(u&&u!=ONLINE){setOnline(u);loadOnline()}else{l.innerHTML="";stt.innerHTML="Сервер не отвечает. Проверьте интернет (иногда мешает или помогает VPN) и попробуйте ещё раз."}});return}
+    l.innerHTML="";stt.innerHTML="Сервер не отвечает. Проверьте интернет (иногда мешает или помогает VPN) и попробуйте ещё раз."};
   x.send();
 }
 function onlineCreate(){
