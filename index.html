@@ -571,21 +571,41 @@ function joinOnline(id){if(!me.name){pendingRoom=id;show("setup");return}onlineR
   if(/[?&](online|room)=/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
 
 // ---------------- сеть ----------------
-var lastMsgAt=0;
+var lastMsgAt=0, shortNet=false; // shortNet: WebSocket не проходит — играем короткими запросами
+/** Замена WebSocket короткими запросами (online/src/worker.js, /link): для сетей, где постоянное соединение режут. */
+function LinkSocket(base,room){
+  var s=this,sid="",at=0,tail="",blobs={},n=0,q=[],busy=false,dead=false;s.readyState=0;
+  function req(path,body,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
+    return fetch(base+path,{method:body==null?"GET":"POST",body:body,signal:c.signal,cache:"no-store"}).then(function(r){return r.text().then(function(x){clearTimeout(t);if(r.status>=500)throw 0;return {s:r.status,x:x}})})}
+  function retry(path,body,ms,end){end=end||Date.now()+20000;return req(path,body,ms).catch(function(e){if(dead||Date.now()>end)throw e;return new Promise(function(r){setTimeout(r,500)}).then(function(){return retry(path,body,ms,end)})})}
+  function fin(){if(s.readyState==3)return;dead=true;s.readyState=3;if(s.onclose)s.onclose()}
+  function flush(){if(busy||!q.length)return;busy=true;var b=q.join("\n");q=[];retry("/link/send?room="+room+"&sid="+sid+"&n="+(++n),b,12000).then(function(){busy=false;flush()},fin)}
+  function read(){retry("/link/recv?room="+room+"&sid="+sid+"&at="+at,null,16000).then(function(r){if(dead)return;if(r.s!=200){fin();return}
+    lastMsgAt=Date.now();var k=r.x.indexOf("\n");at=+r.x.slice(0,k);tail+=r.x.slice(k+1);
+    while(!dead&&(k=tail.indexOf("\n"))>=0){var l=tail.slice(0,k);tail=tail.slice(k+1);
+      if(l[0]=="@"){var p=l.indexOf(" ");blobs[l.slice(1,p)]=l.slice(p+1);continue}
+      if(s.onmessage)s.onmessage({data:l.replace(/"@@(\d+)"/g,function(_,i){return '"'+(blobs[i]||"")+'"'})})}
+    if(!dead)read()},fin)}
+  s.send=function(t){q.push(t);flush()};
+  s.close=function(){setTimeout(function(){dead=true},300);s.readyState=3};
+  req("/link?room="+room,"",10000).then(function(r){if(dead)return;if(r.s!=200){if(r.s==404)shortNet=false;fin();return}sid=JSON.parse(r.x).sid;s.readyState=1;if(s.onopen)s.onopen();read()}).catch(fin);
+}
 function connect(){
   wantOpen=true;clearTimeout(connect.t);
   if(ws){var old=ws;ws=null;try{old.onclose=null;old.close()}catch(e){}}
-  var w;try{w=new WebSocket(onlineRoom?ONLINE.replace(/^http/,"ws")+"/ws?room="+onlineRoom:"ws://"+location.host+"/ws")}catch(e){retryConn();return}
+  var w;try{w=onlineRoom&&shortNet?new LinkSocket(ONLINE,onlineRoom):new WebSocket(onlineRoom?ONLINE.replace(/^http/,"ws")+"/ws?room="+onlineRoom:"ws://"+location.host+"/ws")}catch(e){retryConn();return}
   ws=w;
+  // за 6 с стол не ответил — пробуем короткими запросами
+  if(onlineRoom&&!shortNet)setTimeout(function(){if(ws===w&&wantOpen&&!w.got){shortNet=true;connect()}},6000);
   w.onopen=function(){if(ws!==w)return;reconnectTry=0;lastMsgAt=Date.now();connInd(1);send(helloMsg());remember()};
-  w.onmessage=function(ev){if(ws!==w)return;lastMsgAt=Date.now();var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
-  w.onclose=function(){if(ws!==w)return;ws=null;if(wantOpen)retryConn();else connInd(0)};
+  w.onmessage=function(ev){if(ws!==w)return;w.got=true;lastMsgAt=Date.now();var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
+  w.onclose=function(){if(ws!==w)return;ws=null;if(onlineRoom&&!shortNet&&!w.got&&reconnectTry>=1)shortNet=true;if(wantOpen)retryConn();else connInd(0)};
 }
 /** Связь пропала — переподключаемся сами, пока игрок не вышел (хост вернёт его на то же место). */
 function retryConn(){reconnectTry++;connInd(2);if(reconnectTry==2)toast("Связь прервалась — переподключаюсь…");
   clearTimeout(connect.t);connect.t=setTimeout(function(){if(wantOpen)connect()},Math.min(5000,700*reconnectTry))}
 // iPhone в фоне или с погасшим экраном тихо рвёт связь: хост пингует раз в 4 с — 12 с тишины значит, связь мертва
-setInterval(function(){if(!wantOpen||!ws)return;if(ws.readyState==1&&Date.now()-lastMsgAt>12000){try{ws.close()}catch(e){}ws=null;retryConn()}else if(ws.readyState==1)remember()},3000);
+setInterval(function(){if(!wantOpen||!ws)return;if(ws.readyState==1&&Date.now()-lastMsgAt>(ws instanceof LinkSocket?28000:12000)){if(onlineRoom)shortNet=true;try{ws.close()}catch(e){}ws=null;retryConn()}else if(ws.readyState==1)remember()},3000);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible"&&wantOpen&&(!ws||Date.now()-lastMsgAt>6000)){reconnectTry=0;connect()}});
 window.addEventListener("pageshow",function(e){if(e.persisted&&wantOpen){reconnectTry=0;connect()}});
 /** Запомнить стол: если страница перезагрузится (iPhone выгрузил её из памяти) — вернёмся сами. */
