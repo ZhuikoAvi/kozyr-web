@@ -90,6 +90,11 @@ h2{margin:0 0 8px;font-size:17px}
 .toast{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:#222e;color:#fff;padding:12px 16px;border-radius:12px;z-index:80;max-width:85%;text-align:center;display:none}
 .emopanel{position:absolute;left:0;right:0;bottom:0;background:#102a1cf2;border-radius:18px 18px 0 0;padding:10px;z-index:40;display:none;flex-wrap:wrap;justify-content:space-around;font-size:32px}
 .emopanel span{padding:4px}
+.chatpanel{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#102a1c;border-radius:18px 18px 0 0;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);z-index:45;display:none}
+#chatList{min-height:60px;max-height:190px;overflow-y:auto;margin:6px 0;font-size:15px;line-height:1.4;word-break:break-word}
+#chatQuick{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}#chatQuick span{flex:none;background:#ffffff2e;border-radius:12px;padding:7px 10px;font-size:13px}
+.chatBtn{position:relative}.chatBtn i{position:absolute;top:-3px;right:-3px;background:var(--danger);border-radius:8px;padding:0 5px;font:700 11px/16px sans-serif;color:#fff}
+.micOn{background:#2e7d32!important}
 .board{display:flex;gap:4px;justify-content:center}
 .slot{width:var(--w,46px);height:calc(var(--w,46px)*1.42);border:1px solid #fff5;border-radius:5px}
 .chips{display:inline-flex;align-items:flex-end;gap:1px}
@@ -221,7 +226,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 
 <!-- ============ Лобби ============ -->
 <div id="lobby" class="screen">
-  <div class="top"><div class="ib" onclick="leave()">←</div><div class="t" id="lobbyTitle">Стол</div></div>
+  <div class="top"><div class="ib" onclick="leave()">←</div><div class="t" id="lobbyTitle">Стол</div><div class="ib chatBtn" onclick="toggleChat()" style="display:none">💬</div></div>
   <div class="scroll">
     <div class="banner andHint" style="display:none">🤖 У вас Android? <a href="/Kozyr.apk" style="color:var(--gold);font-weight:700">Скачать приложение «Козырь»</a> (~7 МБ) — с ним можно и самому создавать столы. А играть можно и прямо здесь. Чтобы вернуться одним нажатием: меню Chrome <b>⋮</b> → «Добавить на главный экран» (работает, пока вы в сети хозяина стола).</div>
     <div class="panel"><div id="lobbyGame" style="color:var(--gold);font-weight:800"></div><div class="dim">Нажмите на место, чтобы пересесть. Ход идёт по часовой стрелке.</div>
@@ -255,6 +260,13 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
   <div class="emopanel" id="emo"></div>
 </div>
 
+<div class="chatpanel" id="chat">
+  <div class="row"><b style="flex:1;color:var(--gold)">Чат стола</b><div class="ib" id="hearBtn" onclick="toggleHear()">🔊</div><div class="ib" onclick="toggleChat()">✕</div></div>
+  <div id="chatList"></div>
+  <div id="chatQuick"></div>
+  <form class="row" onsubmit="return sendChat()"><input id="chatIn" maxlength="200" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" style="flex:1;min-width:0"><button style="flex:none">➤</button></form>
+  <button id="micBtn" class="blue" style="width:100%;margin-top:8px" onclick="toggleMic()">🎤 Говорить голосом</button>
+</div>
 <div class="toast" id="toast"></div>
 <div id="ovl"></div>
 
@@ -523,6 +535,18 @@ function joinRoom(r){
 // ---------------- онлайн: комнаты на сервере хозяина (Козырь-онлайн на ПК + туннель в интернет) ----------------
 var KZ_WEB="https://zhuikoavi.github.io/kozyr-web/", KZ_DISK="https://yadi.sk/d/cXV0uHcvnpufew",
   KZ_ROOMS="https://kozyr-online.ddelvenelder.workers.dev"; // постоянный сервер комнат (Cloudflare, папка online/)
+// двери на один и тот же сервер: без VPN Cloudflare в России не открывается, тогда — через посредников
+var KZ_DOORS=[KZ_ROOMS,"https://zhuk-rooms.onrender.com","https://kozyr-rooms.netlify.app"], doorBad={}, doorAt=0;
+function ours(){return KZ_DOORS.indexOf(ONLINE)>=0&&!window.KZ_ONLINE_HERE}
+/** Стучимся во все двери разом; берём ту, что раньше в списке, если она ответила не намного позже остальных. */
+function findDoor(cb){
+  var now=Date.now(),l=KZ_DOORS.slice().sort(function(a,b){return (now-(doorBad[a]||0)<6e5)-(now-(doorBad[b]||0)<6e5)}),st=l.map(function(){return 0}),over=false,t0=0;
+  function look(){if(over)return;var i=st.indexOf(1);if(i<0){if(st.indexOf(0)<0){over=true;cb("")}return}
+    if(!t0){t0=Date.now();setTimeout(look,1550)}if(Date.now()-t0>1500||st.slice(0,i).indexOf(0)<0){over=true;cb(l[i])}}
+  l.forEach(function(d,i){(function go(n){var x=new XMLHttpRequest();x.open("GET",d+"/api/rooms");x.timeout=6000;
+    x.onload=function(){var ok=false;try{ok=!!JSON.parse(x.responseText).rooms}catch(e){}st[i]=ok?1:2;look()};
+    x.onerror=x.ontimeout=function(){if(n)go(n-1);else{st[i]=2;look()}};x.send()})(1)})}
+function isShort(){return shortNet||/\.netlify\.app/.test(ONLINE)}
 var ONLINE=store.get("kz_online")||KZ_ROOMS, onlineRoom=null, pendingRoom=null, onlineTried=false;
 if(/trycloudflare\.com|lhr\.life|serveo/.test(ONLINE))ONLINE=KZ_ROOMS; // временный адрес туннеля с ПК
 function homeScr(){var o=onlineRoom;onlineRoom=null;return o?"online":(window.KZ_ONLINE_HERE?"online":"rooms")}
@@ -540,7 +564,9 @@ function discoverOnline(cb){
     .then(function(r){return r.json()}).then(function(j){return fetch(j.href)}).then(function(r){return r.json()})
     .then(function(i){cb(i&&i.online||"")},function(){cb("")})}catch(e){cb("")}
 }
-function loadOnline(){
+function loadOnline(ready){
+  if(!ready&&ours()){$("onlineState").textContent="Ищем сервер…";onlineTried=false;
+    findDoor(function(d){if(d){setOnline(d);doorAt=Date.now()}loadOnline(true)});return}
   var l=$("onlineList"),stt=$("onlineState");$("onlineCreateBtn").style.display=ONLINE?"":"none";
   if(!ONLINE){l.innerHTML="";stt.innerHTML="Ищем сервер…";discoverOnline(function(u){if(u){setOnline(u);loadOnline()}else stt.innerHTML="Сервер не найден. Попросите у хозяина ссылку и вставьте её ниже."});return}
   stt.textContent="Сервер: "+ONLINE.replace(/^https?:\/\//,"");if(!l.children.length)l.innerHTML='<div class="dim">Загружаем комнаты…</div>';
@@ -553,7 +579,7 @@ function loadOnline(){
     $("onlineCreateBtn").style.display=d.rooms.length>=(d.max||20)?"none":"";
     stt.textContent="Сервер: "+(d.server||ONLINE.replace(/^https?:\/\//,""))+" · комнат "+d.rooms.length+" из "+(d.max||20)};
   x.onerror=x.ontimeout=function(){
-    if(!onlineTried){onlineTried=true;stt.textContent="Сервер не отвечает, ищем новый адрес…";
+    if(!onlineTried&&!ours()){onlineTried=true;stt.textContent="Сервер не отвечает, ищем новый адрес…";
       if(ONLINE!=KZ_ROOMS&&!window.KZ_ONLINE_HERE){setOnline(KZ_ROOMS);loadOnline();return}
       discoverOnline(function(u){if(u&&u!=ONLINE){setOnline(u);loadOnline()}else{l.innerHTML="";stt.innerHTML="Сервер не отвечает. Проверьте интернет (иногда мешает или помогает VPN) и попробуйте ещё раз."}});return}
     l.innerHTML="";stt.innerHTML="Сервер не отвечает. Проверьте интернет (иногда мешает или помогает VPN) и попробуйте ещё раз."};
@@ -565,7 +591,9 @@ function onlineCreate(){
   x.onload=function(){var d;try{d=JSON.parse(x.responseText)}catch(e){d={}}if(d.id)joinOnline(d.id);else{toast(d.error||"Не удалось создать комнату");loadOnline()}};
   x.onerror=x.ontimeout=function(){toast("Сервер не отвечает")};x.send();
 }
-function joinOnline(id){if(!me.name){pendingRoom=id;show("setup");return}onlineRoom=id;lastSeq=-1;reconnectTry=0;connect()}
+function joinOnline(id){if(!me.name){pendingRoom=id;show("setup");return}
+  if(ours()&&Date.now()-doorAt>9e4){toast("Ищем сервер…");findDoor(function(d){if(d)setOnline(d);doorAt=Date.now();joinOnline(id)});return}
+  onlineRoom=id;lastSeq=-1;reconnectTry=0;connect()}
 (function(){var q=location.search+location.hash;if(window.KZ_ONLINE_HERE){setOnline(location.origin);var r=q.match(/[?#&]room=([a-z0-9]+)/);if(r)pendingRoom=r[1]}
   else if(/[?#&]online=/.test(q)){var u=normOnline(q);if(u)setOnline(u)}
   if(/[?&](online|room)=/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
@@ -593,13 +621,15 @@ function LinkSocket(base,room){
 function connect(){
   wantOpen=true;clearTimeout(connect.t);
   if(ws){var old=ws;ws=null;try{old.onclose=null;old.close()}catch(e){}}
-  var w;try{w=onlineRoom&&shortNet?new LinkSocket(ONLINE,onlineRoom):new WebSocket(onlineRoom?ONLINE.replace(/^http/,"ws")+"/ws?room="+onlineRoom:"ws://"+location.host+"/ws")}catch(e){retryConn();return}
+  var w;try{w=onlineRoom&&isShort()?new LinkSocket(ONLINE,onlineRoom):new WebSocket(onlineRoom?ONLINE.replace(/^http/,"ws")+"/ws?room="+onlineRoom:"ws://"+location.host+"/ws")}catch(e){retryConn();return}
   ws=w;
   // за 6 с стол не ответил — пробуем короткими запросами
-  if(onlineRoom&&!shortNet)setTimeout(function(){if(ws===w&&wantOpen&&!w.got){shortNet=true;connect()}},6000);
+  if(onlineRoom&&!isShort())setTimeout(function(){if(ws===w&&wantOpen&&!w.got){shortNet=true;connect()}},6000);
   w.onopen=function(){if(ws!==w)return;reconnectTry=0;lastMsgAt=Date.now();connInd(1);send(helloMsg());remember()};
   w.onmessage=function(ev){if(ws!==w)return;w.got=true;lastMsgAt=Date.now();var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
-  w.onclose=function(){if(ws!==w)return;ws=null;if(onlineRoom&&!shortNet&&!w.got&&reconnectTry>=1)shortNet=true;if(wantOpen)retryConn();else connInd(0)};
+  w.onclose=function(){if(ws!==w)return;ws=null;if(onlineRoom&&!w.got&&reconnectTry>=1){if(!isShort())shortNet=true;
+    // и короткие запросы не идут — ищем другую дверь
+    else if(reconnectTry>=2&&ours()){doorBad[ONLINE]=Date.now();findDoor(function(d){if(d&&wantOpen&&onlineRoom&&d!=ONLINE){setOnline(d);shortNet=false}})}}if(wantOpen)retryConn();else connInd(0)};
 }
 /** Связь пропала — переподключаемся сами, пока игрок не вышел (хост вернёт его на то же место). */
 function retryConn(){reconnectTry++;connInd(2);if(reconnectTry==2)toast("Связь прервалась — переподключаюсь…");
@@ -624,7 +654,7 @@ function connInd(k){var e=$("connInd");if(!e){e=document.createElement("div");e.
 function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))}
 function act(a){send({t:"act",action:a})}
 function helloMsg(){return {t:"hello",id:me.id,name:me.name,avatar:me.avatar,version:PROTO,deckStyle:myDeck(),profile:card(),avatarImg:prof.avatarImg||null,custom:myDeck()==990?myCustom():null}}
-function leave(){wantOpen=false;forget();clearTimeout(connect.t);connInd(0);send({t:"leave"});try{ws&&ws.close()}catch(e){}lobby=null;st=null;show(homeScr())}
+function leave(){wantOpen=false;forget();clearTimeout(connect.t);connInd(0);send({t:"leave"});try{ws&&ws.close()}catch(e){}lobby=null;st=null;endChat();show(homeScr())}
 /** QR-код стола прямо в игре: позвать друга или вернуть вылетевшего на его место. */
 function inviteUrl(){return onlineRoom?onlineInvite():"http://"+location.host+"/"}
 function showInvite(){var u=inviteUrl(),src=onlineRoom?ONLINE+"/qr.svg?u="+encodeURIComponent(u):"/qr.svg?u="+encodeURIComponent(u);
@@ -641,10 +671,12 @@ function onMsg(m){
     case "lobby":lobby=m.info;if(!lobby.started){st=null;show("lobby");renderLobby()}else if(st)render();break;
     case "state":if(m.seq>=lastSeq){lastSeq=m.seq;track(st,m);st=m;if(!$("game").classList.contains("on")){show("game");keepAwake()}render()}break;
     case "emote":sfx("pop");bubble(m.seat,m.img?null:m.emoji,m.img);break;
+    case "chat":gotChat(m);break;
+    case "voice":gotVoice(m);break;
     case "gift":bubble(m.to,m.gift);sfx("win");if(m.to==mySeat()){prof.gifts[m.gift]=(prof.gifts[m.gift]||0)+1;checkAch();saveProf()}if(m.from==mySeat()){prof.counters.gifts_sent=cnt("gifts_sent")+1;checkAch();saveProf()}toast(seatName(m.from)+" дарит "+(m.to==mySeat()?"вам":seatName(m.to))+" "+m.gift);break;
     case "result":applyResult(m.result);updCoins();break;
     case "toast":toast(fmt(m.text));break;
-    case "closed":wantOpen=false;forget();connInd(0);alert(m.reason);show(homeScr());break;
+    case "closed":wantOpen=false;forget();connInd(0);lobby=null;endChat();alert(m.reason);show(homeScr());break;
   }
 }
 function track(o,n){
@@ -676,7 +708,7 @@ function renderLobby(){
   if(onlineRoom){var ou=onlineInvite();$("inviteUrl").innerHTML=esc(ou)+'<br><button style="margin-top:6px;padding:8px 12px;font-size:14px" onclick="shareInvite()">📤 Позвать друзей</button> <button class="sec" style="margin-top:6px;padding:8px 12px;font-size:14px" onclick="copyText(onlineInvite())">📋 Скопировать</button>';
     $("inviteQr").style.display="";$("inviteQr").src=ONLINE+"/qr.svg?u="+encodeURIComponent(ou)}
   else{var url="http://"+location.host+"/";$("inviteUrl").textContent=url;$("inviteQr").src="/qr.svg?u="+encodeURIComponent(url)}
-  $("waitTxt").style.display=admin?"none":"block";
+  $("waitTxt").style.display=admin?"none":"block";chatMark();
   $("adminBox").innerHTML=admin?adminHtml(lobby.settings):"";
   var stake=lobby.settings.type=="POKER"?(lobby.settings.poker.rebuy?0:lobby.settings.poker.stake):lobby.settings.durak.stake;
   $("topupBox").innerHTML=stake>0?('<div class="banner">Банк кона: <b>'+stake+' 🪙</b>. У вас: '+prof.coins+' 🪙'+(prof.coins<stake?' — не хватает. <button style="padding:6px 10px;font-size:14px" onclick="topUp()">Добрать 1000</button>':'')+'</div>'):"";
@@ -756,7 +788,7 @@ function seatHtml(p,cls,icon,count,extra){
 }
 function meBar(extra){
   var my=mySeat();var b=bubbles[my];
-  $("meBar").innerHTML=avHtml({avatar:me.avatar},(st&&st.pending.indexOf(my)>=0)?"act":"")+'<b>'+esc(me.name)+'</b>'+(extra||"")+'<div style="flex:1"></div>'+(b?'<span style="font-size:24px">'+esc(b.e||"🖼")+'</span>':"")+'<div class="ib" onclick="toggleEmo()">😀</div>';
+  $("meBar").innerHTML=avHtml({avatar:me.avatar},(st&&st.pending.indexOf(my)>=0)?"act":"")+'<b>'+esc(me.name)+'</b>'+(extra||"")+'<div style="flex:1"></div>'+(b?'<span style="font-size:24px">'+esc(b.e||"🖼")+'</span>':"")+(chatOn()?(mic?'<div class="ib micOn" onclick="toggleMic()">🎤</div>':"")+'<div class="ib chatBtn" onclick="toggleChat()">💬'+(chatNew?'<i>'+Math.min(9,chatNew)+'</i>':"")+'</div>':"")+'<div class="ib" onclick="toggleEmo()">😀</div>';
 }
 var GIFTS=["🌹","🍺","☕","🍰","🎁","🏆","💎","🍀","🧸","🍾","🎂","💐"];
 function deckLabel(st){return Math.floor(st/10)==99?"своя колода":(themeOf(st)?themeOf(st).name:"классика")}
@@ -806,6 +838,54 @@ function toggleEmo(){var e=$("emo");if(e.style.display=="flex"){e.style.display=
   if(th){for(var i=0;i<th.emo;i++)(function(i){var im=document.createElement("img");var u="decks/"+th.id+"/e"+(i<10?"0":"")+i+".webp";im.src=u;im.style.cssText="width:46px;height:46px;padding:3px";
     im.onclick=function(){e.style.display="none";var x=new XMLHttpRequest();x.open("GET",u);x.responseType="blob";x.onload=function(){var r=new FileReader();r.onload=function(){send({t:"emote",emoji:"🖼",img:String(r.result).split(",")[1]})};r.readAsDataURL(x.response)};x.send()};e.appendChild(im)})(i)}
   e.style.display="flex"}
+// ---------------- чат и голос ----------------
+var chatLog=[],chatNew=0,mic=null,hear=store.get("kz_hear")!="0",voices={};
+var PHRASES=["Привет!","Ходи уже 🙂","Хорошая карта!","Повезло!","Спасибо!","Ещё партию?","Минутку…"];
+/** Чат есть, если хост новой версии и за столом есть ещё живые люди. */
+function chatOn(){return !!(lobby&&lobby.chat&&(lobby.seats.filter(function(s){return !s.bot}).length>1||chatLog.length))}
+function chatOpen(){return $("chat").style.display=="block"}
+function chatMark(){var on=chatOn(),b=document.querySelector("#lobby .chatBtn");b.style.display=on?"":"none";b.innerHTML="💬"+(chatNew?"<i>"+Math.min(9,chatNew)+"</i>":"");if(st)render()}
+function toggleChat(){if(chatOpen()){$("chat").style.display="none";return}
+  chatNew=0;chatMark();$("chatQuick").innerHTML="";PHRASES.forEach(function(p){var s=document.createElement("span");s.textContent=p;s.onclick=function(){send({t:"chat",text:p})};$("chatQuick").appendChild(s)});
+  $("chat").style.display="block";$("hearBtn").textContent=hear?"🔊":"🔇";drawChat()}
+function drawChat(){$("chatList").innerHTML=chatLog.map(function(m){return '<div><b style="color:'+(m.me?"var(--gold)":"#8fd3ff")+'">'+esc(m.n)+':</b> '+esc(m.x)+'</div>'}).join("")||'<div class="dim">Пока тихо. Сообщения видят все за столом.</div>';$("chatList").scrollTop=1e6}
+function sendChat(){var i=$("chatIn"),t=i.value.trim();if(t)send({t:"chat",text:t});i.value="";return false}
+function gotChat(m){var my=m.seat==mySeat();chatLog.push({n:m.name,x:m.text,me:my});if(chatLog.length>60)chatLog.shift();
+  if(chatOpen())drawChat();else if(!my){chatNew++;sfx("pop");toast(m.name+": "+m.text);chatMark()}}
+function endChat(){micOff();chatLog=[];chatNew=0;voices={};$("chat").style.display="none"}
+function toggleHear(){hear=!hear;store.set("kz_hear",hear?"1":"0");$("hearBtn").textContent=hear?"🔊":"🔇"}
+// речь: 12 кГц, сжатие вчетверо (то же, что Adpcm.kt), кусочки по 120 мс
+var VR=12000,VN=1440,VS=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],VI=[-1,-1,-1,-1,2,4,6,8];
+function vNext(s,c){var t=VS[s.i],v=t>>3;if(c&4)v+=t;if(c&2)v+=t>>1;if(c&1)v+=t>>2;s.p=Math.max(-32768,Math.min(32767,c&8?s.p-v:s.p+v));s.i=Math.max(0,Math.min(88,s.i+VI[c&7]))}
+function vEnc(x,s){var o=new Uint8Array(3+x.length/2);o[0]=s.p&255;o[1]=s.p>>8&255;o[2]=s.i;
+  for(var i=0;i<x.length;i++){var t=VS[s.i],d=Math.round(Math.max(-1,Math.min(1,x[i]))*32767)-s.p,c=0;if(d<0){c=8;d=-d}if(d>=t){c|=4;d-=t}if(d>=t>>1){c|=2;d-=t>>1}if(d>=t>>2)c|=1;vNext(s,c);o[3+(i>>1)]|=c<<4*(i&1)}
+  return btoa(String.fromCharCode.apply(null,o))}
+function vDec(b){var t=atob(b),n=t.length,s={p:(t.charCodeAt(0)|t.charCodeAt(1)<<8)<<16>>16,i:Math.min(88,t.charCodeAt(2))},o=new Float32Array((n-3)*2);
+  for(var i=0;i<o.length;i++){vNext(s,t.charCodeAt(3+(i>>1))>>4*(i&1)&15);o[i]=s.p/32768}return o}
+function gotVoice(m){if(!hear||typeof m.d!="string"||m.d.length>1400)return;var a=audio();if(!a||a.state!="running")return;
+  try{var x=vDec(m.d),b=a.createBuffer(1,x.length,VR);b.getChannelData(0).set(x);var s=a.createBufferSource();s.buffer=b;s.connect(a.destination);
+    var v=voices[m.seat]||(voices[m.seat]={t:0}),now=a.currentTime;
+    if(v.t<now+.02)v.t=now+.25;else if(v.t>now+1.2)v.t=now+.4;   // начало фразы — с запасом; отстали — догоняем
+    s.start(v.t);v.t+=x.length/VR}catch(e){return}
+  if(!bubbles[m.seat]&&st)bubble(m.seat,"🔊")}
+function micBtn(){var b=$("micBtn");b.textContent=mic?"🎤 Микрофон включён — выключить":"🎤 Говорить голосом";b.className=mic?"micOn":"blue";if(st)render()}
+function micOff(){if(!mic)return;var m=mic;mic=null;try{m.node.disconnect();m.src.disconnect();m.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}micBtn()}
+function toggleMic(){
+  if(mic){micOff();return}
+  if(ws instanceof LinkSocket){toast("Связь сейчас медленная: голос по ней не проходит, а чат работает");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("По этому адресу браузер не даёт микрофон. Слышать других можно, говорить — в приложении или на сайте");return}
+  var a=audio();if(!a)return;
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(stream){
+    if(!lobby){stream.getTracks().forEach(function(t){t.stop()});return}
+    var src=a.createMediaStreamSource(stream),node=a.createScriptProcessor(2048,1,1),k=a.sampleRate/VR,sum=0,n=0,pos=0,buf=[],s={p:0,i:0},hang=0;
+    node.onaudioprocess=function(e){var x=e.inputBuffer.getChannelData(0);
+      for(var i=0;i<x.length;i++){sum+=x[i];n++;pos++;if(pos>=k){pos-=k;buf.push(sum/n);sum=0;n=0}}
+      while(buf.length>=VN){var p=buf.splice(0,VN),en=0;for(var j=0;j<VN;j++)en+=p[j]*p[j];
+        if(Math.sqrt(en/VN)>.012)hang=5;else if(hang)hang--;   // тишину не шлём
+        if(hang)send({t:"voice",d:vEnc(p,s)})}};
+    src.connect(node);node.connect(a.destination);mic={stream:stream,src:src,node:node};micBtn();
+  }).catch(function(){toast("Нет разрешения на микрофон: включите его для этого сайта в настройках браузера")})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!="visible")micOff()});
 function setBtns(list){var b=$("btns");b.innerHTML="";list.forEach(function(x){var e=document.createElement("button");e.textContent=x[0];e.className=x[1]||"";e.onclick=x[2];b.appendChild(e)})}
 function renderHand(cards,opt){
   var h=$("hand");var W=h.clientWidth||360;var n=cards.length;var w=n>14?50:62;

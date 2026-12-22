@@ -1,0 +1,13 @@
+# Посредник комнат на Render (бесплатный план). Развернуть: https://render.com/deploy?repo=https://github.com/ZhuikoAvi/kozyr-web
+services:
+  - type: web
+    name: zhuk-rooms
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: gh-pages
+    rootDir: relay
+    buildCommand: npm install --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    autoDeploy: false
