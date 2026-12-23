@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Жучий Рой</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Жучий Рой">
+<link rel="manifest" href="roy.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#080d0d;color:#e8f3e4;font:17px system-ui;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;outline:0;touch-action:none}
+#load,#turn{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#080d0d;z-index:2}
+#turn{display:none;z-index:3;font-size:20px}h1{margin:0;font-size:46px;color:#ffb52e}#bar{width:min(320px,70vw);height:12px;border-radius:6px;background:#1d2b2c;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#9ef24d}
+#say{opacity:.8;max-width:440px;margin:0}small{opacity:.5}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}</style></head><body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="load"><h1>Жучий Рой</h1><div id="bar"><i></i></div><p id="say">Загружаю игру…</p><small>Разработчик: Саня Жук</small></div>
+<div id="turn"><div style="font-size:64px">📱↻</div>Поверни телефон боком<small>Не поворачивается? Выключи блокировку поворота экрана</small></div>
+<script>
+// мостик для phone.gd: фото, «Поделиться», код комнаты из ссылки, сенсорный ли экран
+var Roy={img:"",
+  touch:function(){return navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches},
+  room:function(){var m=location.search.match(/[?&]r=([A-Za-z0-9]{4,8})(?:&|$)/);if(!m||Roy.used)return"";Roy.used=1;return m[1].toUpperCase()},
+  take:function(){var s=Roy.img;Roy.img="";return s},
+  pick:function(){var i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
+    i.onchange=function(){var f=i.files[0];i.remove();if(!f)return;var u=URL.createObjectURL(f),g=new Image();
+      g.onload=function(){var k=Math.min(1,1024/Math.max(g.width,g.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(g.width*k));c.height=Math.max(1,Math.round(g.height*k));c.getContext("2d").drawImage(g,0,0,c.width,c.height);Roy.img=c.toDataURL("image/jpeg",.9).split(",")[1];URL.revokeObjectURL(u)};
+      g.onerror=function(){Roy.img="!"};g.src=u};i.click()},
+  copy:function(t){try{navigator.clipboard.writeText(t).catch(function(){Roy.old(t)})}catch(e){Roy.old(t)}},
+  old:function(t){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()},
+  canShare:function(){return !!navigator.share},
+  share:function(t){try{navigator.share({text:t}).catch(function(e){if(e.name!="AbortError")Roy.copy(t)})}catch(e){Roy.copy(t)}}};
+window.Roy=Roy;
+</script>
+<script src="roy-3bcb3d254f.js"></script>
+<script>
+(function(){
+  var C={"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"roy-3bcb3d254f","experimentalVK":true,"fileSizes":{"roy-3bcb3d254f.pck":27223728,"roy-3bcb3d254f.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]},L=document.getElementById("load"),B=document.querySelector("#bar i"),S=document.getElementById("say");
+  function bad(t){S.textContent=t;B.parentNode.style.display="none"}
+  document.addEventListener("contextmenu",function(e){e.preventDefault()});
+  ["gesturestart","dblclick"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+  // экран не гаснет во время игры
+  function wake(){if(navigator.wakeLock&&document.visibilityState=="visible")navigator.wakeLock.request("screen").catch(function(){})}
+  document.addEventListener("visibilitychange",wake);document.addEventListener("pointerdown",wake,{once:true});
+  if(typeof Engine=="undefined")return bad("Игра не загрузилась. Проверь интернет и обнови страницу");
+  var no=Engine.getMissingFeatures({threads:false});
+  if(no.length)return bad("Этот браузер не потянет игру. На айфоне нужна iOS 15 или новее, на компьютере — свежий Chrome, Edge или Яндекс.Браузер");
+  var s=location.search.match(/[?&]test=([^&]+)/);if(s)C.args=(C.args||[]).concat(["--","--test="+decodeURIComponent(s[1])],(location.search.match(/[?&]doors=([^&]+)/)||[]).slice(1).map(function(x){return"--doors="+decodeURIComponent(x)}));
+  new Engine(C).startGame({onProgress:function(n,all){if(all>0){B.style.width=Math.min(100,n/all*100)+"%";S.textContent=n>=all?"Почти готово…":"Загружаю игру… "+Math.floor(n/all*100)+"%"}}}).then(function(){L.remove()},function(e){console.error(e);bad("Не получилось запустить: "+(e&&e.message||e))});
+})();
+</script></body></html>
+

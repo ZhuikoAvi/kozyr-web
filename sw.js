@@ -10,7 +10,7 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k != CACHE }).map(function (k) { return caches.delete(k) }));
+    return Promise.all(keys.filter(function (k) { return k != CACHE && k.indexOf("kozyr-") == 0 }).map(function (k) { return caches.delete(k) }));
   }).then(function () { return self.clients.claim() }));
 });
 
@@ -18,6 +18,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method != "GET" || new URL(r.url).origin != location.origin) return;
+  if (/\/roy(\/|\.html)/.test(new URL(r.url).pathname)) return; // «Жучий Рой» живёт рядом, его не трогаем
   e.respondWith(caches.open(CACHE).then(function (c) {
     var key = r.mode == "navigate" && r.url.indexOf("/roy.html") < 0 ? "index.html" : r;
     return c.match(key, { ignoreSearch: true }).then(function (hit) {

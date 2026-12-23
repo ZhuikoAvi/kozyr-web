@@ -2,7 +2,9 @@
 <meta property="og:title" content="Жучий Рой"><meta property="og:description" content="Отбиваемся от роя вместе — заходи в комнату">
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;box-sizing:border-box;background:#0b1516;color:#e8f3e4;font:18px system-ui;text-align:center}h1{font-size:52px;margin:0;color:#ffb52e}a,button{display:block;width:100%;box-sizing:border-box;border:0;padding:18px 28px;border-radius:14px;background:#d9800f;color:#160d02;font:700 18px system-ui;text-decoration:none}.s{background:#1d2b2c;color:#e8f3e4}b{font-size:46px;letter-spacing:6px;color:#9ef24d}p{margin:0;opacity:.8;max-width:340px}[hidden]{display:none!important}</style></head><body>
 <h1>Жучий Рой</h1>
-<div id="room" hidden style="display:grid;gap:14px"><p>Тебя зовут в комнату</p><b id="code"></b><a id="go">Войти в игру</a><button class="s" id="cp">Скопировать код</button><p>Не открылось? В игре: «С друзьями» → впиши код. Ещё нет игры — скачай:</p></div>
+<a id="web" href="roy/?p=/roy.html" hidden>Играть в браузере</a>
+<p id="tip" hidden>Загрузка около 25 МБ, лучше по Wi‑Fi. Чтобы играть на весь экран: «Поделиться» → «На экран „Домой“».</p>
+<div id="room" hidden style="display:grid;gap:14px"><p>Тебя зовут в комнату</p><b id="code"></b><a id="go">Войти в приложение</a><button class="s" id="cp">Скопировать код</button><p id="how">Не открылось? В игре: «С друзьями» → впиши код. Ещё нет игры — скачай:</p></div>
 <p id="ver"></p>
 <a id="apk" href="https://yadi.sk/d/cXV0uHcvnpufew">Скачать для Android</a><a id="exe" class="s" href="https://yadi.sk/d/cXV0uHcvnpufew">Скачать для Windows</a>
 <p>Разработчик: Саня Жук</p>
@@ -10,9 +12,13 @@
 var $=function(i){return document.getElementById(i)},K="https://yadi.sk/d/cXV0uHcvnpufew",A="https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key="+encodeURIComponent(K)+"&path=";
 var c=((location.search.match(/[?&]r=([A-Za-z0-9]{4,8})(?:&|$)/)||[])[1]||"").toUpperCase();
 if(c){$("room").hidden=false;$("code").textContent=c;$("go").href="zhuchiyroy://room/"+c;$("cp").onclick=function(){navigator.clipboard.writeText(c);this.textContent="Код скопирован"}}else $("room").remove();
+// браузерная версия: на айфоне — единственный способ, на остальных — запасной
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+$("web").hidden=false;if(c)$("web").href+="&r="+c;
+if(ios){$("tip").hidden=false;$("apk").remove();$("exe").remove();if(c){$("go").remove();$("how").remove();$("web").textContent="Войти в комнату"}}else{$("web").className="s";document.body.insertBefore($("web"),$("exe").nextSibling)}
 function href(f){return fetch(A+encodeURIComponent("/"+f)).then(function(r){return r.json()}).then(function(j){if(!j.href)throw 0;return j.href})}
 // файлы лежат на Яндекс.Диске: свежие имена — в roy-update.json; не вышло — остаётся ссылка на папку
 href("roy-update.json").then(fetch).then(function(r){return r.json()}).then(function(v){$("ver").textContent="Версия "+v.name;
-  ["apk","exe"].forEach(function(k){if(!v[k])return;$(k).textContent+=" · "+Math.round(v[k].size/1048576)+" МБ";
+  ["apk","exe"].forEach(function(k){if(!v[k]||!$(k))return;$(k).textContent+=" · "+Math.round(v[k].size/1048576)+" МБ";
     $(k).onclick=function(e){e.preventDefault();href(v[k].file).then(function(h){location.href=h},function(){location.href=K})}})}).catch(function(){});
 </script></body></html>
