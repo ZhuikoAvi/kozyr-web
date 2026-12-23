@@ -6,7 +6,7 @@ canvas{display:block;outline:0;touch-action:none}
 #load,#turn{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#080d0d;z-index:2}
 #turn{display:none;z-index:3;font-size:20px}h1{margin:0;font-size:46px;color:#ffb52e}#bar{width:min(320px,70vw);height:12px;border-radius:6px;background:#1d2b2c;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#9ef24d}
 #say{opacity:.8;max-width:440px;margin:0}small{opacity:.5}
-@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}</style></head><body>
+@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}#ok{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1d2b2cee;padding:12px 20px;border-radius:12px;z-index:4;pointer-events:none;text-align:center}</style></head><body>
 <canvas id="canvas" tabindex="-1"></canvas>
 <div id="load"><h1>Жучий Рой</h1><div id="bar"><i></i></div><p id="say">Загружаю игру…</p><small>Разработчик: Саня Жук</small></div>
 <div id="turn"><div style="font-size:64px">📱↻</div>Поверни телефон боком<small>Не поворачивается? Выключи блокировку поворота экрана</small></div>
@@ -26,10 +26,10 @@ var Roy={img:"",
   share:function(t){try{navigator.share({text:t}).catch(function(e){if(e.name!="AbortError")Roy.copy(t)})}catch(e){Roy.copy(t)}}};
 window.Roy=Roy;
 </script>
-<script src="roy-3bcb3d254f.js"></script>
+<script src="roy-209d9cabb1.js"></script>
 <script>
 (function(){
-  var C={"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"roy-3bcb3d254f","experimentalVK":true,"fileSizes":{"roy-3bcb3d254f.pck":27223728,"roy-3bcb3d254f.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]},L=document.getElementById("load"),B=document.querySelector("#bar i"),S=document.getElementById("say");
+  var C={"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"roy-209d9cabb1","experimentalVK":true,"fileSizes":{"roy-209d9cabb1.pck":27223872,"roy-209d9cabb1.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]},L=document.getElementById("load"),B=document.querySelector("#bar i"),S=document.getElementById("say");
   function bad(t){S.textContent=t;B.parentNode.style.display="none"}
   document.addEventListener("contextmenu",function(e){e.preventDefault()});
   ["gesturestart","dblclick"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
@@ -40,7 +40,16 @@ window.Roy=Roy;
   var no=Engine.getMissingFeatures({threads:false});
   if(no.length)return bad("Этот браузер не потянет игру. На айфоне нужна iOS 15 или новее, на компьютере — свежий Chrome, Edge или Яндекс.Браузер");
   var s=location.search.match(/[?&]test=([^&]+)/);if(s)C.args=(C.args||[]).concat(["--","--test="+decodeURIComponent(s[1])],(location.search.match(/[?&]doors=([^&]+)/)||[]).slice(1).map(function(x){return"--doors="+decodeURIComponent(x)}));
-  new Engine(C).startGame({onProgress:function(n,all){if(all>0){B.style.width=Math.min(100,n/all*100)+"%";S.textContent=n>=all?"Почти готово…":"Загружаю игру… "+Math.floor(n/all*100)+"%"}}}).then(function(){L.remove()},function(e){console.error(e);bad("Не получилось запустить: "+(e&&e.message||e))});
+  // игра сохраняется в браузере и потом открывается без интернета (sw.js); ждём недолго, чтобы не качать дважды
+  var sw=navigator.serviceWorker,ready=!sw?Promise.resolve():Promise.race([new Promise(function(r){setTimeout(r,3000)}),
+    sw.register("sw.js").then(function(){return sw.controller||new Promise(function(r){sw.addEventListener("controllerchange",r,{once:true})})}).catch(function(){})]);
+  if(sw)sw.addEventListener("message",function(e){if(e.data!="offline-ok")return;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+    var k=(document.documentElement.innerHTML.match(/roy-[0-9a-f]{10}/)||[])[0];try{if(localStorage.roy_ok==k)return;localStorage.roy_ok=k}catch(x){}
+    var d=document.createElement("div");d.id="ok";d.textContent="Игра сохранена: теперь откроется и без интернета";document.body.appendChild(d);setTimeout(function(){d.remove()},9000)});
+  var stall;function tick(more){clearTimeout(stall);if(more)stall=setTimeout(function(){bad("Загрузка остановилась. Проверь интернет и обнови страницу")},30000)}
+  ready.then(function(){tick(1);
+    if(sw&&sw.controller){fetch("./").catch(function(){});fetch(C.executable+".js").catch(function(){})}   // эти два файла пришли раньше, чем заработало сохранение
+    return new Engine(C).startGame({onProgress:function(n,all){tick(!(all>0&&n>=all));if(all>0){B.style.width=Math.min(100,n/all*100)+"%";S.textContent=n>=all?"Почти готово…":"Загружаю игру… "+Math.floor(n/all*100)+"%"}}})}).then(function(){tick();L.remove()},function(e){tick();console.error(e);bad(navigator.onLine===false?"Нет интернета, а игра ещё не сохранена. Открой её один раз с интернетом":"Не получилось запустить: "+(e&&e.message||e))});
 })();
 </script></body></html>
 
