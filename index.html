@@ -195,6 +195,28 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <div id="tab2" style="display:none"></div>
     <div id="tab3" style="display:none"></div>
     <div id="tab4" style="display:none"></div>
+    <details id="otherApps" style="margin-top:16px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px">
+      <summary style="font-weight:700;cursor:pointer">★ Другие приложения разработчика</summary>
+      <div id="otherList" style="margin-top:8px"></div>
+    </details>
+    <script>
+    (function(){ // список программ Сани Жука: из общего update-info.json (ключ catalog), иначе встроенный
+      var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "КАП · Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA"}, {"key": "zhuk_grafika", "name": "Жук Графика", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA"}, {"key": "zhuk_english", "name": "Жук English", "text": "Английский для всей семьи — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ"}, {"key": "kozyr", "name": "Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew"}, {"key": "malysh", "name": "Календарь малыша", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw"}, {"key": "screen_translator", "name": "Экранный переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ"}, {"key": "book_reader", "name": "Читалка с озвучкой", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw"}, {"key": "family_notes", "name": "Семейные заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g"}];
+      function draw(list){ var h=''; list.forEach(function(a){ if(a.key==='kozyr')return;
+        var u=a.folder||a.url_android||a.url_pc||'';
+        h+='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><b>'+a.name+'</b><div class="dim" style="font-size:12px">'+a.text+'</div>'+
+          (u?'<a href="'+u+'" target="_blank" style="color:#ffd54a;margin-right:14px">Скачать</a>':'')+
+          (a.site?'<a href="'+a.site+'" target="_blank" style="color:#ffd54a">На сайт</a>':'')+'</div>'; });
+        document.getElementById('otherList').innerHTML=h; }
+      draw(FB);
+      document.getElementById('otherApps').addEventListener('toggle', function once(){
+        this.removeEventListener('toggle', once);
+        fetch('https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key='+encodeURIComponent('https://yadi.sk/d/Vt4oWazzfW3ClA'))
+          .then(function(r){return r.json()}).then(function(d){return fetch(d.href)}).then(function(r){return r.json()})
+          .then(function(j){ if(j.catalog&&j.catalog.length) draw(j.catalog); }).catch(function(){});
+      });
+    })();
+    </script>
     <div class="dim" style="text-align:center;margin-top:16px;font-size:11px">Веб-версия для iPhone · Разработчик: Саня Жук</div>
   </div>
 </div>
@@ -330,7 +352,7 @@ function applyResult(r){
   var x=r.seats.filter(function(s){return s.id==me.id})[0];if(!x)return;
   var key=r.session+":"+r.gameNo;if(counted.indexOf(key)>=0)return;counted.push(key);if(counted.length>60)counted.shift();store.set("kz_counted",JSON.stringify(counted));
   var friends=r.seats.some(function(s){return s.id!=me.id&&!s.bot});
-  var g=r.type=="POKER"?"poker":(r.mode=="POLSKIY"?"polish":"durak");var k=g+":"+(friends?"friends":"bots");
+  var g=r.type=="POKER"?"poker":(r.type=="KOZEL"?"kozel":(r.mode=="POLSKIY"?"polish":"durak"));var k=g+":"+(friends?"friends":"bots");
   var b=prof.stats[k]||{games:0,wins:0,losses:0,draws:0,coins:0};b.games++;if(x.outcome=="WIN")b.wins++;else if(x.outcome=="LOSE")b.losses++;else b.draws++;b.coins=(b.coins||0)+x.coins;prof.stats[k]=b;
   prof.coins=Math.max(0,prof.coins+x.coins);
   if(x.outcome=="WIN"){prof.streak++;prof.bestStreak=Math.max(prof.bestStreak,prof.streak);sfx("win")}else if(x.outcome=="LOSE"){prof.streak=0;sfx("lose")}
@@ -352,6 +374,7 @@ var ACH=[["first_win","Первая победа","Выиграть первую
   ["games_100","Завсегдатай","Сыграть 100 партий","🎴",function(){return tot().games>=100}],["fool_aces","Дурак с тузами","Остаться в дураках с тузом на руке","🤡",function(){return cnt("fool_aces")>=1}],
   ["transfer_20","Переводчик","Перевести 20 раз в переводном","🔁",function(){return cnt("transfers")>=20}],
   ["bots_10","Гроза ботов","Обыграть ботов 10 раз","🤖",function(){return stW("durak:bots")+stW("polish:bots")+stW("poker:bots")>=10}],
+  ["kozel_win","Не козёл","Выиграть партию в козла","🐐",function(){return stW("kozel:bots")+stW("kozel:friends")>=1}],
   ["polish_win","Пан поляк","Победить в польском дураке","🇵🇱",function(){return stW("polish:bots")+stW("polish:friends")>=1}],["polish_queen","Дамский угодник","Закрыть кон в польском дамой","👸",function(){return cnt("polish_queen")>=1}],
   ["poker_win","Акула","Выиграть игру в покер на выбывание","🦈",function(){return stW("poker:bots")+stW("poker:friends")>=1}],["poker_hands_50","Разводящий","Выиграть 50 раздач в покере","🃏",function(){return cnt("poker_hands")>=50}],
   ["poker_full","Фулл-хаус","Собрать фулл-хаус","🏠",function(){return cnt("combo_6")>=1}],["poker_quads","Каре","Собрать каре","🎯",function(){return cnt("combo_7")>=1}],
@@ -373,7 +396,7 @@ function renderStats(){
   var h='<div class="panel"><h2>Всего</h2><div class="kpis"><div><b>'+t.games+'</b>партий</div><div><b>'+t.wins+'</b>побед</div><div><b>'+rate+'%</b>побед</div>'+
     '<div><b>'+t.losses+'</b>поражений</div><div><b>'+t.draws+'</b>ничьих</div><div><b>'+prof.bestStreak+'</b>лучшая серия</div></div>'+
     '<div class="srow" style="margin-top:6px"><span>🪙 Монеты</span><b>'+prof.coins+'</b></div><div class="srow"><span>🎁 Получено подарков</span><b>'+giftsGot()+'</b></div></div>';
-  [["durak","Дурак"],["polish","Польский дурак"],["poker","Покер"]].forEach(function(g){
+  [["durak","Дурак"],["polish","Польский дурак"],["kozel","Козёл"],["poker","Покер"]].forEach(function(g){
     h+='<div class="panel"><h2>'+g[1]+'</h2>';[["bots","🤖 с ботами"],["friends","👫 с друзьями"]].forEach(function(w){var b=prof.stats[g[0]+":"+w[0]]||{};
       h+='<div class="srow"><span>'+w[1]+'</span><span>игр <b>'+(b.games||0)+'</b> · 🏆 <b>'+(b.wins||0)+'</b> · ✗ '+(b.losses||0)+(b.draws?' · 🤝 '+b.draws:'')+'</span></div>'});h+='</div>'});
   h+='<div class="row"><button class="sec" style="flex:1;font-size:14px" onclick="topUp()">Добрать 1000 🪙</button></div>'+
@@ -683,6 +706,7 @@ function track(o,n){
   var my=n.view.mySeat;if(n.pending.indexOf(my)>=0&&!(o&&o.pending.indexOf(my)>=0)){sfx("turn");try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
   var a=o&&o.view,b=n.view;if(!a||a.t!=b.t){sfx("deal");return}
   if(b.t=="durak"){if(b.deckCount>a.deckCount)sfx("deal");else if(b.table.length>a.table.length||JSON.stringify(b.table)!=JSON.stringify(a.table)&&b.table.length)sfx("card")}
+  else if(b.t=="kozel"){if(b.round!=a.round)sfx("deal");else if(b.trick.filter(Boolean).length>a.trick.filter(Boolean).length)sfx("card")}
   else if(b.t=="polish"){if(b.round!=a.round)sfx("deal");else if(JSON.stringify(b.top)!=JSON.stringify(a.top))sfx("card")}
   else if(b.t=="poker"){if(b.handNo!=a.handNo)sfx("deal");else{if(b.pot>a.pot)sfx("chip");if(b.board.length>a.board.length)sfx("card")}}
 }
@@ -710,26 +734,30 @@ function renderLobby(){
   else{var url="http://"+location.host+"/";$("inviteUrl").textContent=url;$("inviteQr").src="/qr.svg?u="+encodeURIComponent(url)}
   $("waitTxt").style.display=admin?"none":"block";chatMark();
   $("adminBox").innerHTML=admin?adminHtml(lobby.settings):"";
-  var stake=lobby.settings.type=="POKER"?(lobby.settings.poker.rebuy?0:lobby.settings.poker.stake):lobby.settings.durak.stake;
+  var stake=stakeOf(lobby.settings);
   $("topupBox").innerHTML=stake>0?('<div class="banner">Банк кона: <b>'+stake+' 🪙</b>. У вас: '+prof.coins+' 🪙'+(prof.coins<stake?' — не хватает. <button style="padding:6px 10px;font-size:14px" onclick="topUp()">Добрать 1000</button>':'')+'</div>'):"";
 }
+function stakeOf(s){return s.type=="POKER"?(s.poker.rebuy?0:s.poker.stake):(s.type=="KOZEL"?((s.kozel||{}).stake|0):s.durak.stake)}
 function isAdmin(){var i=mySeat();return i>=0&&lobby&&lobby.seats[i].host}
 function admin(cmd,settings,index){send({t:"admin",cmd:cmd,settings:settings||null,index:index==null?-1:index})}
 function seg(label,opts,cur,fn){return '<div class="dim" style="margin:8px 0 4px">'+label+'</div><div class="row" style="flex-wrap:wrap;gap:4px">'+opts.map(function(o){return '<button class="'+(o[0]===cur?"":"sec")+'" style="padding:8px 10px;font-size:14px" onclick="'+fn+'('+JSON.stringify(o[0]).replace(/"/g,"&quot;")+')">'+o[1]+'</button>'}).join("")+'</div>'}
-function setS(path,val){var s=JSON.parse(JSON.stringify(lobby.settings));var p=path.split(".");var o=s;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val;admin("settings",s)}
+function setS(path,val){var s=JSON.parse(JSON.stringify(lobby.settings));if(!s.kozel)s.kozel={limit:12,timerSec:0,stake:0};var p=path.split(".");var o=s;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val;admin("settings",s)}
 window.sType=function(v){setS("type",v)};window.sMode=function(v){setS("durak.mode",v)};window.sDeck=function(v){setS("durak.deckSize",v)};
-window.sThrow=function(v){setS("durak.throwIn",v)};window.sStake=function(v){setS("durak.stake",v)};window.sTimer=function(v){if(lobby.settings.type=="POKER")setS("poker.timerSec",v);else setS("durak.timerSec",v)};
+window.sThrow=function(v){setS("durak.throwIn",v)};window.sStake=function(v){setS(lobby.settings.type=="KOZEL"?"kozel.stake":"durak.stake",v)};window.sTimer=function(v){setS({POKER:"poker",KOZEL:"kozel"}[lobby.settings.type]?({POKER:"poker",KOZEL:"kozel"}[lobby.settings.type]+".timerSec"):"durak.timerSec",v)};
+window.sLimit=function(v){setS("kozel.limit",v)};
 window.sStack=function(v){setS("poker.startStack",v)};window.sBlind=function(v){setS("poker.smallBlind",v)};window.sRebuy=function(v){setS("poker.rebuy",v)};
 function adminHtml(s){
-  var h='<div class="panel"><h2>Вы хост этого стола</h2>'+seg("Игра",[["DURAK","Дурак"],["POKER","Покер"]],s.type,"sType");
-  if(s.type=="DURAK"){h+=seg("Вид",[["PODKIDNOY","Подкидной"],["PEREVODNOY","Переводной"],["POLSKIY","Польский"]],s.durak.mode,"sMode");
+  var h='<div class="panel"><h2>Вы хост этого стола</h2>'+seg("Игра",[["DURAK","Дурак"],["POKER","Покер"],["KOZEL","Козёл"]],s.type,"sType");
+  if(s.type=="KOZEL"){var k=s.kozel||{limit:12,timerSec:0,stake:0};h+=seg("Штраф до (козлы)",[[6,"6"],[12,"12"],[24,"24"]],k.limit,"sLimit")+seg("Ставка",[[0,"без"],[100,"100"],[500,"500"],[1000,"1000"]],k.stake,"sStake")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],k.timerSec,"sTimer")+
+    '<div class="dim" style="margin-top:6px">Вчетвером, двое на двое: напарник напротив. Не хватает игроков — место займёт бот.</div>'}
+  else if(s.type=="DURAK"){h+=seg("Вид",[["PODKIDNOY","Подкидной"],["PEREVODNOY","Переводной"],["POLSKIY","Польский"]],s.durak.mode,"sMode");
     if(s.durak.mode!="POLSKIY"){h+=seg("Колода",[[24,"24"],[36,"36"],[52,"52"]],s.durak.deckSize,"sDeck")+seg("Подкидывают",[["ALL","Все"],["NEIGHBORS","Соседи"]],s.durak.throwIn,"sThrow")}
     h+=seg("Банк кона",[[0,"без"],[100,"100"],[500,"500"],[1000,"1000"]],s.durak.stake,"sStake")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],s.durak.timerSec,"sTimer")}
   else{h+=seg("Фишки",[[1000,"1000"],[2000,"2000"],[5000,"5000"]],s.poker.startStack,"sStack")+seg("Блайнды",[[5,"5/10"],[10,"10/20"],[25,"25/50"],[50,"50/100"]],s.poker.smallBlind,"sBlind")+seg("Докупка",[[true,"да"],[false,"нет"]],s.poker.rebuy,"sRebuy")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],s.poker.timerSec,"sTimer")}
-  h+='<div class="row" style="margin-top:12px"><button class="sec" style="flex:1" onclick="admin(\'bot\')">+ Бот</button><button style="flex:2" '+(lobby.seats.length<2?"disabled":"")+' onclick="admin(\'start\')">Начать игру</button></div></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="sec" style="flex:1" onclick="admin(\'bot\')">+ Бот</button><button style="flex:2" '+(lobby.seats.length<2&&s.type!="KOZEL"?"disabled":"")+' onclick="admin(\'start\')">Начать игру</button></div></div>';
   return h;
 }
-function lobbyTitle(s){if(s.type=="POKER")return "Покер (Техасский холдем)";var m={PODKIDNOY:"подкидной",PEREVODNOY:"переводной",POLSKIY:"польский"}[s.durak.mode];return "Дурак "+m+(s.durak.stake?(" · банк кона "+s.durak.stake+" 🪙"):"")}
+function lobbyTitle(s){if(s.type=="POKER")return "Покер (Техасский холдем)";if(s.type=="KOZEL")return "Козёл (двое на двое)"+(stakeOf(s)?(" · ставка "+stakeOf(s)+" 🪙"):"");var m={PODKIDNOY:"подкидной",PEREVODNOY:"переводной",POLSKIY:"польский"}[s.durak.mode];return "Дурак "+m+(s.durak.stake?(" · банк кона "+s.durak.stake+" 🪙"):"")}
 
 // ---------------- общие элементы стола ----------------
 // ---------------- тематические колоды (decks/decks.json; картинки — с того же адреса, что и страница)
@@ -812,7 +840,7 @@ function openFriend(id){var f=prof.friends[id]||{},c=fcards[id],n=fname(id),h=av
   var b='<div class="dim" style="margin:6px 0">Вместе сыграно: '+(f.games|0)+'. Ваши победы: '+(f.myWins|0)+', его/её: '+(f.theirWins|0)+'</div>';
   if(c){var t=ftot(c),rate=t.games?Math.round(t.wins*100/t.games):0;
     b+='<div style="margin:6px 0">🪙 '+(c.coins|0)+' · 🎮 '+t.games+' · 🏆 '+t.wins+' ('+rate+'%) · 🤡 '+t.losses+' · 🤝 '+t.draws+'</div>';
-    [["durak","🃏 Дурак"],["polish","🇵🇱 Польский"],["poker","♠ Покер"]].forEach(function(g){var x=(c.stats||{})[g[0]+":bots"]||{},y=(c.stats||{})[g[0]+":friends"]||{},n2=(x.games|0)+(y.games|0);if(n2)b+='<div class="dim">'+g[1]+': '+n2+' игр, '+((x.wins|0)+(y.wins|0))+' побед</div>'});
+    [["durak","🃏 Дурак"],["polish","🇵🇱 Польский"],["kozel","🐐 Козёл"],["poker","♠ Покер"]].forEach(function(g){var x=(c.stats||{})[g[0]+":bots"]||{},y=(c.stats||{})[g[0]+":friends"]||{},n2=(x.games|0)+(y.games|0);if(n2)b+='<div class="dim">'+g[1]+': '+n2+' игр, '+((x.wins|0)+(y.wins|0))+' побед</div>'});
     var gs=Object.keys(c.gifts||{});if(gs.length)b+='<div style="margin-top:4px">Подарки: '+gs.map(function(g){return g+"×"+c.gifts[g]}).join(" ")+'</div>';
     var ach=Object.keys(c.achievements||{});b+='<div style="margin:6px 0"><b>Достижения ('+ach.length+' из '+ACH.length+')</b><div style="font-size:22px">'+ACH.filter(function(a){return c.achievements[a[0]]}).map(function(a){return a[3]}).join(" ")+'</div></div>';
     var style=(c.deckBack|0)*10+(c.deckFace|0);
@@ -921,7 +949,7 @@ function render(){
   var tdk=dk(deckStyleNow()),own=store.get("kz_bg");$("table").style.background=own?("url("+own+") center/cover"):(tdk.table?("url("+tdk.table+") center/cover"):"");
   $("pauseBtn").textContent=st.paused?"▶":"⏸";$("histBtn").style.display=v.t=="poker"?"flex":"none";updCoins();
   if(lobby){var me0=lobby.seats[mySeat()];$("coins").textContent=me0&&me0.profile?("🪙"+me0.profile.coins):""}
-  if(v.t=="durak")renderDurak(v);else if(v.t=="polish")renderPolish(v);else if(v.t=="poker")renderPoker(v);
+  if(v.t=="durak")renderDurak(v);else if(v.t=="polish")renderPolish(v);else if(v.t=="kozel")renderKozel(v);else if(v.t=="poker")renderPoker(v);
   apply3d(v);
   if(st.paused)overlay('<h2>⏸ Пауза</h2><div class="dim">'+(st.pausedBy>=0?("Поставил(а): "+esc(seatName(st.pausedBy))):"")+'</div><br><button onclick="togglePause()">Продолжить</button>');
 }
@@ -1045,6 +1073,34 @@ function renderPolish(v){
     overlay('<h2 style="color:var(--gold)">'+(v.phase=="OVER"?(v.loser==my?"Вы — дурак 🤡":"Дурак: "+esc(seatName(v.loser))+" 🤡"):"Кон "+v.round+" закрыт")+'</h2>'+rows+(v.phase=="OVER"?'<br>'+overButtons():""))}
   else if(!st.paused)autoOv();
 }
+
+// ---- козёл ----
+function renderKozel(v){
+  $("gameTitle").textContent="Козёл · раздача "+v.round;
+  var my=v.mySeat,n=v.cards.length,tb=$("table");tb.innerHTML="";var myTurn=st.pending.indexOf(my)>=0;var mt=my>=0?my%2:0;
+  placeSeats(tb,opponents(n,my),function(p){var part=my>=0&&p%2==mt;return seatHtml(p,p==v.current&&v.phase=="PLAY"?"act":"",p==v.dealer?"🎴":"",v.cards[p],'<div class="chipb" style="'+(part?"background:#2e7d32;color:#fff":"")+'">'+(part?"напарник":"соперник")+'</div>')});
+  var c=document.createElement("div");c.className="center";
+  var pos=["left:50%;bottom:0;transform:translateX(-50%)","left:0;top:50%;transform:translateY(-50%)","left:50%;top:0;transform:translateX(-50%)","right:0;top:50%;transform:translateY(-50%)"];
+  var cross='<div style="position:relative;width:170px;height:150px">'+v.trick.map(function(k,p){if(!k)return "";var rel=my>=0?(p-my+n)%n:p;return '<div style="position:absolute;'+pos[rel]+'">'+cardHtml(k,48,"appear"+(p==v.trickWinner?" glow":""))+'</div>'}).join("")+'</div>';
+  var tr='<div style="position:absolute;left:6px;bottom:6px;text-align:center">'+(v.trumpCard?cardHtml(v.trumpCard,34,""):"")+'<div style="font-size:12px;font-weight:700;color:'+(red(v.trumpSuit)?"#ff8a80":"#fff")+'">козырь '+SUIT[v.trumpSuit]+'</div></div>';
+  var sc='<div onclick="kzKozScore()" style="position:absolute;right:8px;bottom:8px;text-align:right;cursor:pointer"><b style="color:var(--gold);font-size:13px">Мы: '+v.penalty[mt]+' · Они: '+v.penalty[1-mt]+'</b><div class="dim" style="font-size:11px">штраф до '+v.limit+' ▸</div></div>';
+  c.innerHTML=cross;tb.appendChild(c);var x=document.createElement("div");x.innerHTML=tr+sc;while(x.firstChild)tb.appendChild(x.firstChild);
+  var led=v.trick[v.leader]?v.trick[v.leader].s:null,hasLed=led&&v.hand.some(function(k){return k.s==led}),hasTr=v.hand.some(function(k){return k.s==v.trumpSuit});
+  $("hint").textContent=myTurn?(!led?"Ваш ход: любая карта":(hasLed?"Ваш ход: в масть "+SUIT[led]:(hasTr?"Масти нет — бейте козырем "+SUIT[v.trumpSuit]:"Кладите любую"))):(v.phase=="PLAY"?"Ходит "+seatName(v.current):"");
+  $("hint").style.visibility=v.phase=="PLAY"?"visible":"hidden";
+  setBtns([]);
+  meBar('<span class="chipb">взятки '+v.tricks[mt]+':'+v.tricks[1-mt]+' · очки '+v.points[mt]+':'+v.points[1-mt]+'</span>');
+  renderHand(v.hand,{cls:function(k){return myTurn&&has(v.canPlay,k)?"glow":(myTurn?"dimc":"")},tap:function(k){
+    if(!has(v.canPlay,k)){toast(!myTurn?"Сейчас не ваш ход":(hasLed?"Нужно в масть "+SUIT[led]:"Масти нет — нужен козырь "+SUIT[v.trumpSuit]));return}
+    act({t:"k_play",card:k})},drop:function(k,t){if(t.closest&&t.closest("#table"))this.tap(k)}});
+  window.kzKozScore=function(){overlay(kozScore(v,mt)+'<br><button class="sec" onclick="overlay(\'\')">Закрыть</button>')};
+  if(v.phase=="ROUND_END"||v.phase=="OVER"){var lt=v.loserTeam;
+    overlay('<h2 style="color:var(--gold)">'+(v.phase=="OVER"?(lt==mt?"Мы — козлы 🐐":"Победа! Козлы — соперники 🐐"):"Раздача "+v.round+" сыграна")+'</h2>'+kozScore(v,mt)+
+      (v.phase=="OVER"?'<div class="dim" style="margin-top:6px">Козлы: '+esc(seatName(lt))+' и '+esc(seatName(lt+2))+'</div><br>'+overButtons():'<div class="dim" style="margin-top:6px">Следующая раздача через пару секунд…</div>'))}
+  else if(!st.paused)autoOv();
+}
+function kozScore(v,mt){function row(t,nm){var lp=(v.lastPenalty||[0,0])[t];return '<div class="row" style="justify-content:space-between;gap:20px"><span>'+nm+'</span><span>'+v.points[t]+' очк.</span><b style="color:'+(lp?"#ff8a80":"#fff")+'">'+v.penalty[t]+(lp?" (+"+lp+")":"")+'</b></div>'}
+  return '<div class="dim" style="text-align:right">очки раздачи · штраф (до '+v.limit+')</div>'+row(mt,"Мы")+row(1-mt,"Они")+(v.double?'<div style="color:var(--gold);margin-top:4px">Следующая раздача — вдвойне!</div>':"")}
 
 // ---- покер ----
 var CHIPC=[[1000,"#212121"],[500,"#6a1b9a"],[100,"#1565c0"],[25,"#2e7d32"],[5,"#c62828"],[1,"#eeeeee"]];
