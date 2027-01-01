@@ -219,7 +219,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <script>
     (function(){ // список программ Сани Жука: из общего update-info.json (ключ catalog), иначе встроенный
       var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "folder": "", "package": "ru.avitotoolkit.pro", "win_id": "6F1B7C2E-4A8D-4C1E-9B5A-A71C0D2E3F21", "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "Жук Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA", "win_id": "6E2F9C14-3A7B-4D58-B1E0-8C4F27D9A6B3"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA", "win_id": "B3D41E8A-7C25-4F0B-9E61-5A2C8D7F1E43"}, {"key": "zhuk_grafika", "name": "Графика от Жука", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA", "package": "ru.zhuk.grafika", "win_id": "AD7E7341-D99B-4177-8BAC-7193FB50D3DB"}, {"key": "zhuk_english", "name": "English с Жуком", "text": "Английский для всей семьи — бесплатно", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw", "package": "ru.zhuk.english", "win_id": "B7C4E2A9-5D13-4F6E-9A82-3E1D7C5B9F40"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ", "package": "ru.zhuk.vpn", "win_id": "5E2B7C91-3D4F-4A6B-8C1E-9F0A2D7B6C35"}, {"key": "kozyr", "name": "Жучий Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/proekty/kozyr/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.kozyr.cards", "upd": "update-info.json"}, {"key": "casino", "name": "Жучье Казино", "text": "Слоты, рулетка, видеопокер и блэкджек на игровые монеты", "site": "", "pc": false, "android": true, "folder": "https://disk.yandex.ru/d/cXV0uHcvnpufew/Casino", "package": "ru.kozyr.casino", "upd": "update-info.json"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.sanyazhuk.zhuchiyroy", "upd": "roy-update.json"}, {"key": "masterskaya", "name": "Книжная мастерская", "text": "Пишите книгу: главы, герои, озвучка, вёрстка и печать", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/jVGyQEx0DdmXkQ", "package": "ru.kniga.app", "upd": "masterskaya-update.json"}, {"key": "neyro", "name": "Нейро Жук", "text": "Уроки по нейросетям: повесть, задачи и генератор запросов", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.neyrozhuk", "upd": "neyrozhuk-update.json"}, {"key": "guitar", "name": "Жучья Гитара", "text": "Тюнер, аккорды и песни для гитары", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.guitar", "upd": "guitar-update.json"}, {"key": "emulator", "name": "Эмулятор от Жука", "text": "Телефон Android на компьютере и компьютер на телефоне", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/nW4rXKMehh_Thg", "package": "pro.zhuiko.zhuchiy", "upd": "emulator-update.json"}, {"key": "malysh", "name": "Малыш Жучок", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/proekty/kalendar-malysha/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ", "package": "ru.malysh.calendar", "upd": "update-info.json"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw", "package": "ru.jyk.launcher", "upd": "update-info.json"}, {"key": "screen_translator", "name": "Жук Переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/proekty/ekrannyj-perevodchik/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ", "package": "pro.zhuiko.screentranslator", "upd": "update-info.json"}, {"key": "book_reader", "name": "Читалка у Жука", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw", "package": "com.example.bookreader", "upd": "update-info.json"}, {"key": "family_notes", "name": "Жучьи Заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g", "package": "ru.family.notes", "upd": "update-info.json"}];
-      function draw(list){ var h=''; list.forEach(function(a){ if(a.key==='kozyr')return;
+      function draw(list){ var h='<div style="padding:8px 0;border-left:3px solid #ffd54a;padding-left:10px"><b>Жучий Козырь</b><div class="dim" style="font-size:12px">Вы здесь. Новая версия открывается сама</div><a href="#" onclick="checkUpd();return false" style="color:#ffd54a">Проверить обновление</a></div>'; list.forEach(function(a){ if(a.key==='kozyr')return;
         var u=a.folder||a.url_android||a.url_pc||'';
         h+='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><b>'+a.name+'</b><div class="dim" style="font-size:12px">'+a.text+'</div>'+
           (u?'<a href="'+u+'" target="_blank" style="color:#ffd54a;margin-right:14px">Скачать</a>':'')+
@@ -457,7 +457,7 @@ var ZhukId = (function () {
     };
     x.send(JSON.stringify(body));
   }
-  function take(r) { if (r.me) { me = r.me; put("zhuki", me.zhuki) } if (r.token) checkin() }
+  function take(r) { if (r.me) { me = r.me; put("zhuki", me.zhuki); put("gain", [me.gain || 1, me.gainUntil || 0]); put("rich", me.richUntil || 0) } if (r.token) checkin() }
   function checkin() {
     var d = load(), day = new Date().toDateString(); if (!d.token) return;
     if (d.day == day) call("me", { token: d.token }, null, true);
@@ -471,11 +471,11 @@ var ZhukId = (function () {
   function text(t, css) { return el("div", "font:14px/1.4 system-ui,sans-serif;color:#AEB3C2;margin:0;" + (css || ""), t) }
   function row() { var r = el("div", "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0"); for (var i = 0; i < arguments.length; i++) if (arguments[i]) r.appendChild(arguments[i]); return r }
   function wheel(cv) {
-    var c = cv.getContext("2d"), s = cv.width, r = s / 2 - s * .04, p = me && me.prizes || ["?", "?", "?", "?", "?", "?", "?", "?"], n = p.length, x = me && me.x || 1;
+    var c = cv.getContext("2d"), s = cv.width, r = s / 2 - s * .04, p = me && me.wheel || "????????????".split(""), n = p.length;
     c.clearRect(0, 0, s, s); c.save(); c.translate(s / 2, s / 2); c.rotate(turn * Math.PI / 180); c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 " + s * .07 + "px system-ui,sans-serif";
     for (var i = 0; i < n; i++) {
       c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, (i / n - .25) * 2 * Math.PI, ((i + 1) / n - .25) * 2 * Math.PI); c.fillStyle = COL[i % 8]; c.fill();
-      c.save(); c.rotate((i + .5) / n * 2 * Math.PI); c.fillStyle = "#fff"; c.fillText(p[i] == "rich" ? "∞" : p[i] === 0 ? "—" : p[i] == "?" ? "?" : p[i] * x, 0, -r * .72); c.restore();
+      c.save(); c.rotate((i + .5) / n * 2 * Math.PI); c.fillStyle = "#fff"; c.fillText(p[i], 0, -r * .72); c.restore();
     }
     c.beginPath(); c.arc(0, 0, r * .24, 0, 7); c.fillStyle = "#101318"; c.fill(); c.restore();
     c.beginPath(); c.moveTo(s / 2 - s * .04, 0); c.lineTo(s / 2 + s * .04, 0); c.lineTo(s / 2, s * .09); c.fillStyle = "#fff"; c.fill();
@@ -484,13 +484,13 @@ var ZhukId = (function () {
     var t = load().token; won = "";
     if (!t) return call("guest", { app: o.app }); if (!me) return call("me", { token: t });
     call("spin", { token: t }, function (r) {
-      var from = turn % 360, to = 360 * 6 - (r.sector + .5) * 360 / me.prizes.length, t0 = Date.now(); rolling = true;
+      var from = turn % 360, to = 360 * 6 - (r.sector + .5) * 360 / me.wheel.length, t0 = Date.now(); rolling = true;
       (function step() {
         var k = Math.min(1, (Date.now() - t0) / 3500); turn = from + (to - from) * (1 - Math.pow(1 - k, 3));
         var cv = box && box.querySelector("canvas"); if (cv) wheel(cv);
         if (k < 1) return setTimeout(step, 16);
         rolling = false; if (load().token == t) take(r);
-        won = r.rich ? "Бессмертный богач на сутки! Проигрыши не считаются во всех играх." : r.won ? "+" + r.won + " жучков" : "Мимо — в следующий раз повезёт"; draw();
+        won = r.text; draw();
       })();
     });
   }
@@ -511,10 +511,11 @@ var ZhukId = (function () {
     var h = row(el("b", "flex:1;color:#fff;font:700 20px system-ui,sans-serif", "Жучки"), el("b", "color:#FFC94D;font:700 20px system-ui,sans-serif", (me ? me.zhuki : "…") + " 🐞"), btn("✕", close)); h.style.margin = "0 0 8px"; inn.appendChild(h);
     h.lastChild.setAttribute("aria-label", "Закрыть"); h.lastChild.disabled = false;
     var cv = el("canvas", "display:block;width:min(280px,76vw);height:min(280px,76vw);margin:0 auto 12px"); cv.width = cv.height = 560; inn.appendChild(cv); wheel(cv);
-    inn.appendChild(btn(busy ? "Минутку…" : !d.token ? "Крутить без входа" : !me ? "Повторить" : me.freeSpin ? "Крутить бесплатно" : "Крутить за " + me.spinCost + " жучка", act, true));
+    inn.appendChild(btn(busy ? "Минутку…" : !d.token ? "Крутить без входа" : !me ? "Повторить" : me.freeSpin ? "Крутить бесплатно" : "Крутить за " + me.spinCost + " жучков", act, true));
     if (won) inn.appendChild(text(won, "color:#fff;font-weight:700;font-size:17px;text-align:center;margin-top:10px"));
     if (err) { var e = text(err, "color:#FF8A80;text-align:center;margin-top:10px"); e.setAttribute("role", "alert"); inn.appendChild(e) }
-    inn.appendChild(text("Сегодня ×" + (me ? me.x : 1) + ": столько разных программ Сани Жука вы открыли за день (до ×8). Чем больше, тем крупнее выигрыш.", "text-align:center;margin-top:10px"));
+    inn.appendChild(text("Бесплатная крутка раз в день, выигрыш жучков ×" + (me ? me.x : 1) + " — столько разных программ Сани Жука вы открыли сегодня (до ×8)." + (me ? " Платных круток осталось: " + me.spinsLeft + "." : ""), "text-align:center;margin-top:10px"));
+    if (me) inn.appendChild(perks());
     var c = el("div", "background:#1E2230;border-radius:16px;padding:14px;margin-top:12px"); inn.appendChild(c);
     var rate = me && o.game && me.rates && me.rates[o.game];
     if (rate) {
@@ -522,7 +523,7 @@ var ZhukId = (function () {
       [1, 5, 10].forEach(function (n) { var b = btn(String(n), function () { call("exchange", { token: load().token, app: o.game, zhuki: n }, function (x) { take(x); o.onCoins(x.coins) }) }); if (me.zhuki < n) { b.disabled = true; b.style.opacity = .5 } r.appendChild(b) });
     }
     if (!d.token || me && !me.google && !me.yandex) {
-      if (o.launcher) c.appendChild(row(btn("Войти через «Жучий Стол»", o.launcher)));
+      if (o.launcher) c.appendChild(row(btn("Войти через другую мою программу", o.launcher)));
       c.appendChild(text("Вход по коду: в «Жучьем Столе» на телефоне откройте «Жучки» и нажмите «Получить код».", "margin-top:8px"));
       var i = el("input", "font:700 18px system-ui,sans-serif;width:110px;min-height:42px;box-sizing:border-box;text-align:center;border:0;border-radius:10px;background:#101318;color:#fff;margin:0;padding:0 8px"); i.inputMode = "numeric"; i.maxLength = 7; i.placeholder = "6 цифр"; i.value = code; i.setAttribute("aria-label", "Код из «Жучьего Стола»");
       c.appendChild(row(i, btn("Войти", function () { call("redeem", { code: i.value, link: load().token || "" }, function (x) { code = i.value = ""; take(x) }) })));
@@ -537,6 +538,16 @@ var ZhukId = (function () {
     }
     inn.scrollTop = top;
   }
+  /* что жучки дают: множитель монет, эффекты (плохие можно снять), лавка, дела дня */
+  function perks() {
+    var c = el("div", "background:#1E2230;border-radius:16px;padding:14px;margin-top:12px"), t = load().token;
+    c.appendChild(text("Монет за победы в играх: ×" + me.gain, "color:#fff;font-weight:700"));
+    c.appendChild(text("+10 % за каждую другую программу, открытую сегодня."));
+    (me.fx || []).forEach(function (f) { c.appendChild(row(text(f.icon + " " + f.name + " до " + new Date(f.until).toTimeString().slice(0, 5) + ": " + f.text, "flex:1;color:" + (f.bad ? "#FF8A80" : "#FFC94D")),
+      f.bad ? btn("Снять за " + f.cure, function () { call("cure", { token: t, key: f.key }) }) : null)) });
+    (me.shop || []).forEach(function (g) { c.appendChild(row(text(g.text, "flex:1;color:#fff"), btn(g.price + " 🐞", function () { call("buy", { token: t, item: g.item }) }))) });
+    c.appendChild(text("Дело дня здесь: " + ((me.quests || []).filter(function (q) { return q.app == o.app })[0] || { text: "—" }).text + " — +" + me.quest + " 🐞", "margin-top:8px")); return c;
+  }
   function esc(e) { if (e.key == "Escape") close() }
   function open() {
     if (box) return; err = won = "";
@@ -546,6 +557,20 @@ var ZhukId = (function () {
   }
   function close() { if (!box) return false; document.body.removeChild(box); box = null; ask = del = false; document.removeEventListener("keydown", esc); return true }
   return {
+    /* во сколько раз больше монет за победу; проигрыш не считается; «дело дня» сделано */
+    gain: function () { var d = load(), g = d.gain; return d.token && g && g[1] > Date.now() ? g[0] : 1 },
+    rich: function () { return !!load().token && load().rich > Date.now() },
+    quest: function () {
+      var d = load(), day = new Date().toDateString(); if (!d.token || d.quest == day) return;
+      put("quest", day); call("quest", { token: d.token, app: o.app }, take, true);
+    },
+    /* сколько прочитано в «Читалке» (человек включает это там сам): done(данные), done(null) — ничего нет, done() — вход или связь */
+    reading: function (done) {
+      var t = load().token; if (!t) return done();
+      var x = new XMLHttpRequest(); x.open("POST", API + "reading"); x.setRequestHeader("Content-Type", "application/json"); x.timeout = 20000;
+      x.onloadend = function () { var r; try { r = x.status == 200 ? JSON.parse(x.responseText).data || null : undefined } catch (e) { } done(r) };
+      x.send(JSON.stringify({ token: t }));
+    },
     init: function (x) { o = x; pills(); checkin() }, open: open, close: close,
     login: function (t) {   // ключ от «Жучьего Стола»; жучки гостя, который был здесь до этого, переносим
       var old = load().token; if (!t || t == old) return;
@@ -614,6 +639,8 @@ function card(){var t=tot();return {coins:prof.coins,games:t.games,wins:t.wins,f
 function applyResult(r){
   var x=r.seats.filter(function(s){return s.id==me.id})[0];if(!x)return;
   var key=r.session+":"+r.gameNo;if(counted.indexOf(key)>=0)return;counted.push(key);if(counted.length>60)counted.shift();store.set("kz_counted",JSON.stringify(counted));
+  if(x.outcome=="LOSE"&&ZhukId.rich()){sfx("lose");toast("♾ Бессмертный богач — проигрыш не засчитан");return}
+  if(x.coins>0)x=Object.assign({},x,{coins:Math.floor(x.coins*ZhukId.gain())});if(x.outcome=="WIN")ZhukId.quest();
   var friends=r.seats.some(function(s){return s.id!=me.id&&!s.bot});
   var g=r.type=="POKER"?"poker":(r.type=="KOZEL"?"kozel":(r.mode=="POLSKIY"?"polish":"durak"));var k=g+":"+(friends?"friends":"bots");
   var b=prof.stats[k]||{games:0,wins:0,losses:0,draws:0,coins:0};b.games++;if(x.outcome=="WIN")b.wins++;else if(x.outcome=="LOSE")b.losses++;else b.draws++;b.coins=(b.coins||0)+x.coins;prof.stats[k]=b;
