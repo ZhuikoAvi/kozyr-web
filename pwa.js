@@ -10,7 +10,7 @@
  */
 "use strict";
 (function () {
-  var VERSION = "1.35";
+  var VERSION = "1.36";
   var mode = null;          // null | "host" | "guest"
   var hostObj = null, localLink = null, peers = [], pending = null;
   var guestPc = null, guestDc = null;
@@ -210,7 +210,7 @@
     if (!r) return;
     var u = roomUrl(r);
     overlay('<h2>📱 Позвать за стол</h2>' +
-      '<div class="dim" style="margin-bottom:6px">Друг наводит камеру iPhone на код (или в «Козыре» → «Присоединиться»). Нужен интернет на обоих телефонах. Вылетевший игрок по этому же коду вернётся на своё место.</div>' +
+      '<div class="dim" style="margin-bottom:6px">Друг наводит камеру iPhone на код (или в «Жучьем Козыре» → «Присоединиться»). Нужен интернет на обоих телефонах. Вылетевший игрок по этому же коду вернётся на своё место.</div>' +
       codeBox(u, u) +
       '<div class="dim" style="margin-top:6px">Код стола: <b style="color:var(--gold);font-size:16px">' + r.toUpperCase() + '</b></div>' +
       (mode == "host" ? (pollFails ? '<div class="banner" style="margin-top:8px;text-align:left">Нет связи с сервером — без интернета приглашайте обменом кодами ниже.</div>' : '') +
@@ -238,7 +238,7 @@
         if (pending !== peer) return;
         var code = pack(pc.localDescription.sdp, "o");
         overlay('<h2>🔁 Обмен кодами</h2>' + (noNet(code) ? NONET : "") +
-          '<div class="dim" style="margin-bottom:6px"><b>1.</b> Гость открывает «Козырь» → «Присоединиться» и наводит камеру на этот код.</div>' +
+          '<div class="dim" style="margin-bottom:6px"><b>1.</b> Гость открывает «Жучий Козырь» → «Присоединиться» и наводит камеру на этот код.</div>' +
           codeBox(code, joinUrl(code)) +
           '<div class="dim" style="margin:10px 0 6px"><b>2.</b> Гость покажет свой код — отсканируйте его:</div>' +
           '<button style="width:100%" onclick="kzScanAnswer()">📷 Сканировать ответ гостя</button><br><br>' +
@@ -454,19 +454,19 @@
   var pendingJoin = null;
   function buildHome() {
     $("rooms").innerHTML =
-      '<div class="top"><div class="ib" onclick="show(\'setup\')">👤</div><div class="t">♠ Козырь</div><div id="coinsTop" style="color:var(--gold);font-weight:700"></div></div>' +
+      '<div class="top"><div class="ib" onclick="show(\'setup\')">👤</div><div class="t">♠ Жучий Козырь</div><div id="coinsTop" style="color:var(--gold);font-weight:700"></div></div>' +
       '<div class="scroll">' +
-      '<div id="installHint" class="banner" style="display:none">📲 Добавьте «Козырь» на экран «Домой»: кнопка «Поделиться» <b>⬆︎</b> внизу Safari → «На экран „Домой“». Тогда игра откроется и без интернета.</div>' +
+      '<div id="installHint" class="banner" style="display:none">📲 Добавьте «Жучий Козырь» на экран «Домой»: кнопка «Поделиться» <b>⬆︎</b> внизу Safari → «На экран „Домой“». Тогда игра откроется и без интернета.</div>' +
       '<button style="width:100%;margin:6px 0 10px;padding:16px" onclick="kzHost()">🃏 Создать стол</button>' +
       '<button class="blue" style="width:100%;padding:16px" onclick="kzJoin()">📷 Присоединиться к столу</button>' +
       '<button class="sec" style="width:100%;margin-top:10px;padding:16px" onclick="show(\'online\')">🌐 Играть онлайн (через интернет)</button>' +
       '<div class="panel" style="margin-top:14px"><h2>Как играть вместе</h2><div class="dim" style="font-size:14px;line-height:1.45">' +
       '1. Один жмёт «Создать стол», в лобби — «📱 Пригласить игроков» и показывает QR-код.<br>' +
       '2. Гость наводит камеру на код (или «Присоединиться к столу») — и он за столом. Нужен интернет (хватит мобильного).<br>' +
-      '3. Вылетел или свернул игру — «Козырь» сам вернёт вас на ваше место.<br>' +
+      '3. Вылетел или свернул игру — «Жучий Козырь» сам вернёт вас на ваше место.<br>' +
       'Без интернета: все в одной Wi‑Fi сети, приглашение — «Обмен кодами».<br>' +
       '4. С ботами можно играть и одному: «Создать стол» → «+ Бот» → «Начать игру».<br><br>' +
-      'Если стол создал Android с приложением «Козырь» — просто наведите камеру iPhone на QR-код в его лобби.</div></div>' +
+      'Если стол создал Android с приложением «Жучий Козырь» — просто наведите камеру iPhone на QR-код в его лобби.</div></div>' +
       '<div class="dim" style="text-align:center;font-size:11px">Веб-версия ' + VERSION + '</div>' +
       '</div>';
   }

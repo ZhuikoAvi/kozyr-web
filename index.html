@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#082e1b">
-<title>Козырь</title>
+<title>Жучий Козырь</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Козырь">
+<meta name="apple-mobile-web-app-title" content="Жучий Козырь">
 <style>
 :root{--felt:#0e4d2e;--feltd:#082e1b;--gold:#ffc94a;--red:#d32f2f;--dim:#b9d3c3;--ok:#66bb6a;--blue:#64b5f6;--danger:#e57373}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -57,12 +57,15 @@ h2{margin:0 0 8px;font-size:17px}
 .card.art{background-color:#1b1b1b;background-size:cover;background-position:center;border:1px solid #555}
 .card.art .rk{left:0;top:0;padding:1px 3px 2px;background:rgba(255,253,247,.95);border-radius:0 0 calc(var(--w,54px)*.12) 0;font-size:calc(var(--w,54px)*.27)}
 .card.art .rk2{left:auto;top:auto;right:0;bottom:0;transform:rotate(180deg)}
+html.zb-on,html.zb-on body{background:none}html.zb-on .panel{background:rgba(4,22,13,.72)}:root{--zb-dim:rgba(4,22,13,.35);--zb-accent:var(--gold)}
+html.zb-line .screen{text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000}html.zb-line .screen button{text-shadow:none}html.zb-line .panel{outline:2px solid rgba(255,255,255,.75)}
 .deckopt{width:72px;text-align:center;font-size:10px;padding:4px;border-radius:10px;background:rgba(255,255,255,.08)}
 .deckopt.on{background:rgba(255,201,74,.35)}
 .deckopt .card{margin:0 auto 3px}
 .card.glow{outline:3px solid var(--gold);outline-offset:-1px}
 .card.sel{outline:3px solid var(--blue);transform:translateY(-14px)}
 .card.dimc{filter:brightness(.6)}
+.card.k6sel{transform:translateY(-16px)}.card.k6sh{box-shadow:0 0 0 2px #b388ff,0 0 10px #b388ff}
 .card.tg{outline:3px solid var(--gold);animation:pulse 1s infinite}
 @keyframes pulse{50%{outline-color:#fff}}
 .card.appear{animation:app .25s}
@@ -113,7 +116,7 @@ h2{margin:0 0 8px;font-size:17px}
 .banner{background:rgba(255,201,74,.15);border:1px solid var(--gold);border-radius:12px;padding:10px;margin-bottom:10px;font-size:14px}
 .tabs{display:flex;gap:4px;padding:0 10px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:none}
 .tabs span{flex:1 0 auto;text-align:center;padding:8px 9px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13.5px;font-weight:600;white-space:nowrap}
-.tabs span.on{background:var(--gold);color:#2b1d00}
+.tabs span.on{background:var(--gold);color:#2b1d00;text-shadow:none}
 .srow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
 .srow:last-child{border-bottom:0}.srow b{color:var(--gold)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
@@ -151,6 +154,18 @@ h2{margin:0 0 8px;font-size:17px}
 #table.t3d .fan3 .card{position:absolute;left:-11px;top:-34px;transform-origin:50% 120%}
 #table.t3d .seat .cnt{font-size:14px;padding:1px 7px;bottom:auto;top:-6px;left:-6px;z-index:4}
 #table.t3d .seat .ic{z-index:4}
+/* настоящий стол в 2D */
+.table.real{border:13px solid transparent;background-size:cover,cover,cover,cover;background-position:center;background-origin:padding-box,padding-box,padding-box,border-box;background-clip:padding-box,padding-box,padding-box,border-box;
+  box-shadow:inset 0 0 0 7px #2a140a,inset 0 0 0 8px rgba(255,255,255,.12),inset 0 0 50px rgba(0,0,0,.7),0 18px 30px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.1)}
+.table.real::after{content:"";position:absolute;inset:18px;border-radius:50%/42%;border:1.5px dashed rgba(255,233,168,.25);pointer-events:none}
+.seat.hasfig2{width:84px}
+.seat.hasfig2 .wrap{display:flex;justify-content:center}
+.seat.hasfig2 .fig2{width:84px;height:96px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.65))}
+.seat.hasfig2 .av{position:absolute;width:26px;height:26px;font-size:14px;right:-2px;bottom:2px;border-width:1.5px;z-index:3}
+.seat.hasfig2 .cnt{bottom:2px;left:-2px;z-index:3}
+.seat.hasfig2 .nm{background:rgba(0,0,0,.55);border-radius:8px;padding:0 6px;margin-top:-4px;position:relative;z-index:2}
+.seat.actf .fig2{filter:drop-shadow(0 0 6px var(--gold)) drop-shadow(0 0 14px var(--gold))}
+.seat.outf .fig2{opacity:.45;filter:grayscale(.8)}
 svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
 #hand.fan{transform:scale(.95);transform-origin:50% 100%}
 #hand.fan>div{transform-origin:50% 160%;transition:transform .15s}
@@ -177,7 +192,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
   <div class="tabs" id="profTabs"></div>
   <div class="scroll">
     <div id="tab0">
-      <div class="dim" style="text-align:center;margin-bottom:10px">♠ Козырь — дурак и покер с друзьями</div>
+      <div class="dim" style="text-align:center;margin-bottom:10px">♠ Жучий Козырь — дурак и покер с друзьями</div>
       <div class="panel">
         <h2>Как вас зовут?</h2>
         <input id="nameIn" maxlength="20" placeholder="Имя">
@@ -189,6 +204,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
         <div class="row"><label class="sec" style="flex:1;text-align:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.18);font-weight:700">🖼 Выбрать картинку<input type="file" accept="image/*" style="display:none" onchange="pickBg(this)"></label><button class="sec" onclick="store.set('kz_bg','');toast('Фон убран')">Убрать</button></div>
         <div class="dim" style="margin-top:4px">Ваш фон видите только вы. Без своего — фон колоды.</div>
       </div>
+      <div class="panel"><h2>Фон меню</h2><div id="menuBg"></div></div>
       <button style="width:100%" onclick="saveSetup()">Готово</button>
     </div>
     <div id="tab1" style="display:none"></div>
@@ -201,7 +217,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     </details>
     <script>
     (function(){ // список программ Сани Жука: из общего update-info.json (ключ catalog), иначе встроенный
-      var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "КАП · Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA"}, {"key": "zhuk_grafika", "name": "Жук Графика", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA"}, {"key": "zhuk_english", "name": "Жук English", "text": "Английский для всей семьи — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ"}, {"key": "kozyr", "name": "Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew"}, {"key": "malysh", "name": "Календарь малыша", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw"}, {"key": "screen_translator", "name": "Экранный переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ"}, {"key": "book_reader", "name": "Читалка с озвучкой", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "https://zhuiko.pro/besplatno/", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw"}, {"key": "family_notes", "name": "Семейные заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g"}];
+      var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "folder": "", "package": "ru.avitotoolkit.pro", "win_id": "6F1B7C2E-4A8D-4C1E-9B5A-A71C0D2E3F21", "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "Жук Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA", "win_id": "6E2F9C14-3A7B-4D58-B1E0-8C4F27D9A6B3"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA", "win_id": "B3D41E8A-7C25-4F0B-9E61-5A2C8D7F1E43"}, {"key": "zhuk_grafika", "name": "Графика от Жука", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA", "package": "ru.zhuk.grafika", "win_id": "AD7E7341-D99B-4177-8BAC-7193FB50D3DB"}, {"key": "zhuk_english", "name": "English с Жуком", "text": "Английский для всей семьи — бесплатно", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw", "package": "ru.zhuk.english", "win_id": "B7C4E2A9-5D13-4F6E-9A82-3E1D7C5B9F40"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ", "package": "ru.zhuk.vpn", "win_id": "5E2B7C91-3D4F-4A6B-8C1E-9F0A2D7B6C35"}, {"key": "kozyr", "name": "Жучий Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/proekty/kozyr/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.kozyr.cards", "upd": "update-info.json"}, {"key": "casino", "name": "Жучье Казино", "text": "Слоты, рулетка, видеопокер и блэкджек на игровые монеты", "site": "", "pc": false, "android": true, "folder": "https://disk.yandex.ru/d/cXV0uHcvnpufew/Casino", "package": "ru.kozyr.casino", "upd": "update-info.json"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.sanyazhuk.zhuchiyroy", "upd": "roy-update.json"}, {"key": "guitar", "name": "Жучья Гитара", "text": "Тюнер, аккорды и песни для гитары", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.guitar", "upd": "guitar-update.json"}, {"key": "malysh", "name": "Малыш Жучок", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/proekty/kalendar-malysha/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ", "package": "ru.malysh.calendar", "upd": "update-info.json"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw", "package": "ru.jyk.launcher", "upd": "update-info.json"}, {"key": "screen_translator", "name": "Жук Переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/proekty/ekrannyj-perevodchik/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ", "package": "pro.zhuiko.screentranslator", "upd": "update-info.json"}, {"key": "book_reader", "name": "Читалка у Жука", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw", "package": "com.example.bookreader", "upd": "update-info.json"}, {"key": "family_notes", "name": "Жучьи Заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g", "package": "ru.family.notes", "upd": "update-info.json"}];
       function draw(list){ var h=''; list.forEach(function(a){ if(a.key==='kozyr')return;
         var u=a.folder||a.url_android||a.url_pc||'';
         h+='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><b>'+a.name+'</b><div class="dim" style="font-size:12px">'+a.text+'</div>'+
@@ -225,11 +241,11 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 <div id="rooms" class="screen">
   <div class="top"><div class="ib" onclick="show('setup')">👤</div><div class="t">Столы в сети</div><div id="coinsTop" style="color:var(--gold);font-weight:700"></div><div class="ib" onclick="show('online')" title="Онлайн">🌐</div><div class="ib" onclick="loadRooms()">⟳</div></div>
   <div class="scroll">
-    <div id="installHint" class="banner" style="display:none">📲 Добавьте «Козырь» на экран «Домой»: кнопка «Поделиться» <b>⬆︎</b> внизу Safari → «На экран „Домой“». Появится иконка, игра будет открываться на весь экран.</div>
-    <div class="banner andHint" style="display:none">🤖 У вас Android? <a href="/Kozyr.apk" style="color:var(--gold);font-weight:700">Скачать приложение «Козырь»</a> (~7 МБ) — с ним можно и самому создавать столы. А играть можно и прямо здесь. Чтобы вернуться одним нажатием: меню Chrome <b>⋮</b> → «Добавить на главный экран» (работает, пока вы в сети хозяина стола).</div>
+    <div id="installHint" class="banner" style="display:none">📲 Добавьте «Жучий Козырь» на экран «Домой»: кнопка «Поделиться» <b>⬆︎</b> внизу Safari → «На экран „Домой“». Появится иконка, игра будет открываться на весь экран.</div>
+    <div class="banner andHint" style="display:none">🤖 У вас Android? <a href="/Kozyr.apk" style="color:var(--gold);font-weight:700">Скачать приложение «Жучий Козырь»</a> (~7 МБ) — с ним можно и самому создавать столы. А играть можно и прямо здесь. Чтобы вернуться одним нажатием: меню Chrome <b>⋮</b> → «Добавить на главный экран» (работает, пока вы в сети хозяина стола).</div>
     <div id="roomList" class="list"></div>
     <div class="panel"><h2>Другой стол по адресу</h2><div class="row"><input id="addrIn" placeholder="например 192.168.43.1"><button onclick="goAddr()">→</button></div>
-      <div class="dim" style="margin-top:6px">Адрес показан у хоста (на телефоне — в лобби, на ПК — в окне «Козырь»).</div></div>
+      <div class="dim" style="margin-top:6px">Адрес показан у хоста (на телефоне — в лобби, на ПК — в окне «Жучий Козырь»).</div></div>
     <div class="dim">Столы создаются на Android-телефонах (кнопка «Создать стол»). Чтобы играть, будьте в одной Wi‑Fi сети или на точке доступа хоста.</div>
   </div>
 </div>
@@ -242,7 +258,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <button id="onlineCreateBtn" style="width:100%;margin:0 0 10px;padding:16px" onclick="onlineCreate()">➕ Создать комнату</button>
     <div id="onlineList" class="list"></div>
     <div class="panel"><h2>Адрес сервера</h2><div class="row"><input id="onlineIn" placeholder="ссылка от хозяина сервера"><button onclick="onlineSet()">→</button></div>
-      <div class="dim" style="margin-top:6px">Комнаты работают на постоянном сервере, включать компьютер не нужно. Играть можно с iPhone, Android и ПК из любой сети. Если друг держит комнаты у себя на ПК («Козырь-онлайн») — вставьте сюда его ссылку.</div></div>
+      <div class="dim" style="margin-top:6px">Комнаты работают на постоянном сервере, включать компьютер не нужно. Играть можно с iPhone, Android и ПК из любой сети. Если друг держит комнаты у себя на ПК («Жучий Козырь онлайн») — вставьте сюда его ссылку.</div></div>
   </div>
 </div>
 
@@ -250,8 +266,8 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 <div id="lobby" class="screen">
   <div class="top"><div class="ib" onclick="leave()">←</div><div class="t" id="lobbyTitle">Стол</div><div class="ib chatBtn" onclick="toggleChat()" style="display:none">💬</div></div>
   <div class="scroll">
-    <div class="banner andHint" style="display:none">🤖 У вас Android? <a href="/Kozyr.apk" style="color:var(--gold);font-weight:700">Скачать приложение «Козырь»</a> (~7 МБ) — с ним можно и самому создавать столы. А играть можно и прямо здесь. Чтобы вернуться одним нажатием: меню Chrome <b>⋮</b> → «Добавить на главный экран» (работает, пока вы в сети хозяина стола).</div>
-    <div class="panel"><div id="lobbyGame" style="color:var(--gold);font-weight:800"></div><div class="dim">Нажмите на место, чтобы пересесть. Ход идёт по часовой стрелке.</div>
+    <div class="banner andHint" style="display:none">🤖 У вас Android? <a href="/Kozyr.apk" style="color:var(--gold);font-weight:700">Скачать приложение «Жучий Козырь»</a> (~7 МБ) — с ним можно и самому создавать столы. А играть можно и прямо здесь. Чтобы вернуться одним нажатием: меню Chrome <b>⋮</b> → «Добавить на главный экран» (работает, пока вы в сети хозяина стола).</div>
+    <div class="panel"><div id="lobbyGame" style="color:var(--gold);font-weight:800"></div><div class="dim">Нажмите на свободное место, чтобы пересесть, или на игрока — предложить обмен местами. Ход идёт по часовой стрелке.</div>
       <div id="seatPick" class="seatpick"><div class="tb"></div></div>
       <div id="lobbyList"></div>
     </div>
@@ -270,6 +286,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <div id="coins" class="dim" style="color:var(--gold)"></div>
     <div class="ib" id="histBtn" onclick="showHistory()" style="display:none">📜</div>
     <div class="ib" id="qrBtn" onclick="showInvite()" title="Позвать за стол">📱</div>
+    <div class="ib" id="figBtn" onclick="toggleFig()" title="Персонажи за столом">🧑</div>
     <div class="ib" id="m3dBtn" onclick="toggle3d()" style="font-size:13px;font-weight:800">3D</div>
     <div class="ib" onclick="surrender()">🏳</div>
     <div class="ib" id="pauseBtn" onclick="togglePause()">⏸</div>
@@ -292,6 +309,122 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 <div class="toast" id="toast"></div>
 <div id="ovl"></div>
 
+<script>/*zhukbg*/
+/* Живые фоны для страниц Сани Жука: готовые сцены, своё фото или видео, обводка. Образец —
+   avito-toolkit/docs/style/zhuk_bg.js, копии раскладывает docs/style/sync.py: копии не править.
+   Слой #zhukbg лежит под страницей; на <html> ставятся классы zb-on (фон есть) и zb-line (обводка). */
+var ZhukBg = (function () {
+  var LIST = [["none", "Без фона"], ["cosmos", "Космос"], ["lake", "Ночное озеро"], ["aurora", "Северное сияние"],
+    ["peaks", "Горы на рассвете"], ["sea", "Море"], ["own", "Своё фото или видео"]];
+  var SKY = { cosmos: ["#070A22", "#1A1150", "#2A0F4A"], lake: ["#070D2B", "#12235C", "#0A1230"], aurora: ["#030B1C", "#0B2B46", "#04101D"],
+    peaks: ["#4B3B7C", "#D9728B", "#FFB88A"], sea: ["#6DB4F2", "#CFE6F6", "#2C6FA8"] };
+  var root = document.documentElement, layer, cv, own, raf = 0, last = 0, stars = [], url = "", hidden = false;
+  function get(k, d) { try { var v = localStorage.getItem("look_" + k); return v === null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem("look_" + k, v); } catch (e) { } apply(); }
+  function db(mode, fn) {
+    return new Promise(function (ok, no) {
+      var o = indexedDB.open("zhuklook", 1);
+      o.onupgradeneeded = function () { o.result.createObjectStore("f"); };
+      o.onerror = function () { no(o.error); };
+      o.onsuccess = function () { var t = o.result.transaction("f", mode), r = fn(t.objectStore("f"));
+        t.oncomplete = function () { o.result.close(); ok(r.result); }; t.onerror = t.onabort = function () { no(t.error); }; };
+    });
+  }
+  function ridge(c, w, h, base, amp, col, seed) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, h);
+    for (var x = 0; x <= w + 40; x += 40) c.lineTo(x, h * base - Math.abs(Math.sin(x * .011 + seed) * Math.cos(x * .0043 + seed * 2)) * h * amp);
+    c.lineTo(w, h); c.fill();
+  }
+  function draw(c, k, w, h, t) {
+    var g = c.createLinearGradient(0, 0, 0, h), s = SKY[k];
+    g.addColorStop(0, s[0]); g.addColorStop(.55, s[1]); g.addColorStop(1, s[2]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    var i, p;
+    if (k !== "sea" && k !== "peaks") for (i = 0; i < stars.length; i++) { p = stars[i];
+      c.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * p[3] + i)); c.fillStyle = "#fff"; c.fillRect(p[0] * w, p[1] * h * (k === "cosmos" ? 1 : .6), p[2], p[2]); }
+    c.globalAlpha = 1;
+    if (k === "cosmos") {
+      var R = Math.max(w, h) * .34, x = w * .88, y = h * .3; g = c.createRadialGradient(x - R * .5, y - R * .5, R * .1, x, y, R);
+      g.addColorStop(0, "#9B6BFF"); g.addColorStop(1, "#2A1160"); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+      c.strokeStyle = "rgba(210,190,255,.6)"; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, R * 1.6, R * .32, -.25 + Math.sin(t * .1) * .02, 0, 7); c.stroke();
+    } else if (k === "aurora") {
+      for (var b = 0; b < 3; b++) { g = c.createLinearGradient(0, h * .1, 0, h * .6); g.addColorStop(0, "rgba(120,80,255,0)");
+        g.addColorStop(.6, ["rgba(70,230,170,.35)", "rgba(80,160,255,.28)", "rgba(170,90,255,.25)"][b]); g.addColorStop(1, "rgba(70,230,170,0)"); c.fillStyle = g; c.beginPath();
+        for (x = 0; x <= w; x += 24) c.lineTo(x, h * (.18 + b * .05) + Math.sin(x * .006 + t * .35 + b * 2) * h * .07);
+        for (x = w; x >= 0; x -= 24) c.lineTo(x, h * (.5 + b * .04) + Math.sin(x * .006 + t * .35 + b * 2) * h * .07); c.fill(); }
+      ridge(c, w, h, .95, .16, "#020812", 1);
+    } else if (k === "peaks") {
+      c.fillStyle = "rgba(255,236,190,.9)"; c.beginPath(); c.arc(w * .72, h * .42, Math.min(w, h) * .08, 0, 7); c.fill();
+      ridge(c, w, h, .8, .3, "#7E5796", 1); ridge(c, w, h, .92, .24, "#533A78", 3); ridge(c, w, h, 1.02, .16, "#2F2350", 5);
+    } else {
+      var z = h * (k === "sea" ? .55 : .62); c.fillStyle = k === "sea" ? "#2C6FA8" : "#0A1538"; c.fillRect(0, z, w, h);
+      c.fillStyle = k === "sea" ? "#FFF3C4" : "#F8EFC8"; c.beginPath(); c.arc(w * .75, h * .28, Math.min(w, h) * .1, 0, 7); c.fill();
+      if (k === "lake") ridge(c, w, z, 1, .3, "#101C48", 2);
+      for (i = 0; i < 26; i++) { y = z + (i + 1) * (h - z) / 27; var l = 20 + i * 5; c.globalAlpha = .15 + .35 * Math.abs(Math.sin(t * .8 + i * 1.7));
+        c.fillRect(w * .75 - l / 2 + Math.sin(t * .6 + i) * 10, y, l, 2); } c.globalAlpha = 1;
+    }
+  }
+  function frame(ms) {
+    raf = 0; var k = get("bg", "none"); if (!SKY[k] || hidden) return;
+    if (ms - last > 40 || !last) { last = ms || 1; var w = innerWidth, h = innerHeight; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      draw(cv.getContext("2d"), k, w, h, (ms || 0) / 1000); }
+    if (moving() && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function moving() { return get("motion", "1") === "1" && !matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } var v = own && own.querySelector("video"); if (v) { if (moving() && !hidden && !document.hidden) v.play().catch(function () { }); else v.pause(); } }
+  function loadOwn() {
+    return db("readonly", function (s) { return s.get("own"); }).then(function (f) {
+      if (!f) { put("bg", "none"); return; }
+      if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); own.textContent = "";
+      var e = document.createElement(f.type.indexOf("video") === 0 ? "video" : "img");
+      e.src = url; e.alt = ""; if (e.tagName === "VIDEO") { e.muted = e.loop = true; e.setAttribute("playsinline", ""); } own.appendChild(e); kick();
+    }).catch(function () { put("bg", "none"); });
+  }
+  var shown = "";
+  function apply() {
+    var k = get("bg", "none"), on = k !== "none" && !hidden;
+    root.classList.toggle("zb-on", on); root.classList.toggle("zb-line", on && get("outline", "0") === "1");
+    layer.hidden = !on; cv.hidden = k === "own"; own.hidden = k !== "own";
+    if (k === "own" && shown !== "own") loadOwn();
+    if (k !== "own") own.textContent = ""; shown = k; if (on) kick();
+  }
+  function init() {
+    if (layer) return;
+    var st = document.createElement("style");
+    st.textContent = "#zhukbg{position:fixed;inset:0;z-index:-1;overflow:hidden}#zhukbg[hidden],#zhukbg [hidden]{display:none}#zhukbg canvas,#zhukbg img,#zhukbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+      "#zhukbg:after{content:'';position:absolute;inset:0;background:var(--zb-dim,rgba(0,0,0,.3))}" +
+      ".zb-tiles{display:flex;flex-wrap:wrap;gap:8px}.zb-tiles button{width:112px;min-height:0;padding:4px;font-size:12px;font-weight:600;line-height:1.25;background:rgba(127,127,160,.18);color:inherit;border:2px solid transparent;border-radius:12px}" +
+      ".zb-tiles button[aria-pressed=true]{border-color:var(--zb-accent,#8F8AFF)}.zb-tiles i{display:block;height:52px;border-radius:8px;margin-bottom:4px;background:rgba(127,127,160,.25);font-style:normal;font-size:26px;line-height:52px}.zb-tiles canvas{display:block;width:100%;height:52px;border-radius:8px;margin-bottom:4px}" +
+      ".zb-flag{display:flex;gap:8px;align-items:center;min-height:44px}.zb-flag input{width:20px;height:20px;flex:none}.zb-err:empty{display:none}";
+    document.head.appendChild(st);
+    layer = document.createElement("div"); layer.id = "zhukbg"; layer.setAttribute("aria-hidden", "true");
+    cv = document.createElement("canvas"); own = document.createElement("div"); layer.appendChild(cv); layer.appendChild(own);
+    document.body.insertBefore(layer, document.body.firstChild);
+    for (var i = 0; i < 140; i++) stars.push([Math.random(), Math.random(), 1 + Math.random() * 1.6, .4 + Math.random() * 1.6]);
+    addEventListener("resize", kick); document.addEventListener("visibilitychange", kick); apply();
+  }
+  function panel(box) {
+    init(); box.textContent = "";
+    var tiles = document.createElement("div"), err = document.createElement("p"), file = document.createElement("input");
+    tiles.className = "zb-tiles"; err.className = "zb-err"; err.setAttribute("role", "alert"); file.type = "file"; file.accept = "image/*,video/*"; file.hidden = true;
+    file.onchange = function () { var f = file.files[0]; if (!f) return;
+      if (!/^(image|video)\//.test(f.type) || f.size > 80e6) { err.textContent = "Подойдёт фото или видео до 80 МБ."; return; }
+      db("readwrite", function (s) { return s.put(f, "own"); }).then(function () { shown = ""; put("outline", "1"); put("bg", "own"); panel(box); })
+        .catch(function () { err.textContent = "Не получилось сохранить файл: мало места или закрытый режим браузера."; }); };
+    LIST.forEach(function (o) {
+      var b = document.createElement("button"), pic; b.type = "button"; b.setAttribute("aria-pressed", String(get("bg", "none") === o[0]));
+      if (SKY[o[0]]) { pic = document.createElement("canvas"); pic.width = 208; pic.height = 104; draw(pic.getContext("2d"), o[0], 208, 104, 1); }
+      else { pic = document.createElement("i"); pic.textContent = o[0] === "own" ? "+" : ""; }
+      b.appendChild(pic); b.appendChild(document.createTextNode(o[1]));
+      b.onclick = function () { if (o[0] === "own") file.click(); else { put("bg", o[0]); panel(box); } }; tiles.appendChild(b);
+    });
+    box.appendChild(tiles); box.appendChild(file); box.appendChild(err);
+    function flag(k, t, d) { var l = document.createElement("label"), i = document.createElement("input"); l.className = "zb-flag"; i.type = "checkbox";
+      i.checked = get(k, d) === "1"; i.onchange = function () { put(k, i.checked ? "1" : "0"); }; l.appendChild(i); l.appendChild(document.createTextNode(t)); box.appendChild(l); }
+    if (get("bg", "none") !== "none") { flag("motion", "Движение", "1"); flag("outline", "Обводка текста и блоков", "0"); }
+  }
+  return { init: init, panel: panel, hide: function (v) { hidden = v; if (layer) apply(); } };
+})();
+/*/zhukbg*/</script>
 <script>
 "use strict";
 var PROTO = 3;
@@ -339,7 +472,7 @@ function profCode(){var o={v:1,id:me.id,name:me.name,av:me.avatar,prof:profOut()
 function exportProf(){var c=profCode();
   overlay('<h2>Копия профиля</h2><div class="dim">Сохраните этот код (например, отправьте себе в мессенджер). На другом телефоне или в ярлыке «На экран „Домой“» — «Восстановить» и вставить код. Проще — войти в аккаунт (вкладка «Аккаунт»).</div><textarea id="pcode" readonly style="width:100%;height:110px;margin:8px 0;font-size:11px;background:rgba(0,0,0,.3);color:#fff;border-radius:10px">'+c+'</textarea>'+
     '<div class="row" style="justify-content:center"><button onclick="kzShareProf()">📤 Отправить</button><button class="sec" onclick="$(\'pcode\').select();try{navigator.clipboard.writeText($(\'pcode\').value);toast(\'Скопировано\')}catch(e){}">📋 Копировать</button><button class="sec" onclick="overlay(\'\')">Закрыть</button></div>')}
-function kzShareProf(){var c=profCode();try{if(navigator.share){navigator.share({title:"Козырь — копия профиля",text:c});return}}catch(e){}try{navigator.clipboard.writeText(c);toast("Скопировано")}catch(e){}}
+function kzShareProf(){var c=profCode();try{if(navigator.share){navigator.share({title:"Жучий Козырь — копия профиля",text:c});return}}catch(e){}try{navigator.clipboard.writeText(c);toast("Скопировано")}catch(e){}}
 function importProf(){overlay('<h2>Восстановить профиль</h2><div class="dim">Вставьте код копии профиля. Текущие монеты и статистика на этом телефоне заменятся.</div><textarea id="pin" style="width:100%;height:110px;margin:8px 0;font-size:11px;background:rgba(0,0,0,.3);color:#fff;border-radius:10px"></textarea>'+
   '<div class="row" style="justify-content:center"><button onclick="kzDoImport()">Восстановить</button><button class="sec" onclick="overlay(\'\')">Отмена</button></div>')}
 function kzDoImport(){try{var t=$("pin").value.trim();if(t.indexOf("KZP1:")!=0)throw 0;var o=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
@@ -359,6 +492,7 @@ function applyResult(r){
   if(friends){prof.friends=prof.friends||{};r.seats.forEach(function(s){if(s.id==me.id||s.bot)return;var f=prof.friends[s.id]||{id:s.id,name:s.name,avatar:"🙂",games:0,myWins:0,theirWins:0};
     var si=lobby&&lobby.seats.filter(function(q){return q.id==s.id})[0];if(si){f.avatar=si.avatar;if(si.profile)f.card=si.profile}
     f.name=s.name;f.games++;if(x.outcome=="WIN"&&s.outcome!="WIN")f.myWins++;if(s.outcome=="WIN"&&x.outcome!="WIN")f.theirWins++;f.lastSeen=Date.now();prof.friends[s.id]=f})}
+  var eth=themeOf(deckStyleNow());if(eth&&eth.id.indexOf("era-")==0)prof.counters["era_"+eth.id]=(prof.counters["era_"+eth.id]||0)+1;
   checkAch();saveProf();if(x.coins)toast((x.coins>0?"+":"")+x.coins+" 🪙");
   cloudResult(r);
 }
@@ -383,7 +517,37 @@ var ACH=[["first_win","Первая победа","Выиграть первую
   ["friend_1","Компания","Сыграть с другом","👫",function(){return nFriends()>=1}],["friend_5","Душа компании","Сыграть с 5 разными друзьями","🎉",function(){return nFriends()>=5}],
   ["friend_10","Завести 10 друзей","Сыграть с 10 разными друзьями","🥳",function(){return nFriends()>=10}],["coins_5k","Копилка","Накопить 5 000 монет","🪙",function(){return prof.coins>=5000}],
   ["coins_20k","Богач","Накопить 20 000 монет","💵",function(){return prof.coins>=20000}],["coins_100k","Олигарх","Накопить 100 000 монет","🏦",function(){return prof.coins>=100000}],
-  ["gift_send","Щедрая душа","Подарить подарок","🎁",function(){return cnt("gifts_sent")>=1}],["gifts_10","Любимчик","Получить 10 подарков","💝",function(){return giftsGot()>=10}]];
+  ["gift_send","Щедрая душа","Подарить подарок","🎁",function(){return cnt("gifts_sent")>=1}],["gifts_10","Любимчик","Получить 10 подарков","💝",function(){return giftsGot()>=10}],
+  ["games_500","Ветеран","Сыграть 500 партий","🎖️",function(){return tot().games>=500}],
+  ["games_1000","Легенда стола","Сыграть 1000 партий","🏛️",function(){return tot().games>=1000}],
+  ["wins_1000","Тысячник","Одержать 1000 побед","🌟",function(){return tot().wins>=1000}],
+  ["streak_20","Непобедимый","Не проиграть 20 партий подряд","⚡",function(){return prof.bestStreak>=20}],
+  ["losses_100","Не сдаюсь","Проиграть 100 раз и не бросить","💪",function(){return tot().losses>=100}],
+  ["draw_50","Дипломат","Закончить вничью 50 раз","🕊️",function(){return tot().draws>=50}],
+  ["durak_50","Мастер дурака","Выиграть 50 партий в дурака","🃏",function(){return stW("durak:bots")+stW("durak:friends")>=50}],
+  ["polish_25","Пан профессор","Выиграть 25 партий в польского","🎓",function(){return stW("polish:bots")+stW("polish:friends")>=25}],
+  ["kozel_10","Козлятник","Выиграть 10 партий в козла","🐐",function(){return stW("kozel:bots")+stW("kozel:friends")>=10}],
+  ["kozel_50","Повелитель козлов","Выиграть 50 партий в козла","🐏",function(){return stW("kozel:bots")+stW("kozel:friends")>=50}],
+  ["poker_10","Шулер","Выиграть 10 турниров в покер","🎩",function(){return stW("poker:bots")+stW("poker:friends")>=10}],
+  ["all_games","Мастер на все руки","Выиграть в дурака, польского, козла и покер","🎲",function(){return ["durak","polish","kozel","poker"].every(function(g){return stW(g+":bots")+stW(g+":friends")>=1})}],
+  ["fwins_25","Свой среди своих","25 побед в игре с друзьями","🍻",function(){return Object.keys(prof.stats).filter(function(k){return k.slice(-8)==":friends"}).reduce(function(a,k){return a+(prof.stats[k].wins||0)},0)>=25}],
+  ["bots_100","Терминатор","Обыграть ботов 100 раз","🦾",function(){return Object.keys(prof.stats).filter(function(k){return k.slice(-5)==":bots"}).reduce(function(a,k){return a+(prof.stats[k].wins||0)},0)>=100}],
+  ["friend_25","Народный любимец","Сыграть с 25 разными друзьями","🌍",function(){return nFriends()>=25}],
+  ["coins_1m","Миллионер","Накопить 1 000 000 монет","🤑",function(){return prof.coins>=1000000}],
+  ["gift_send_10","Меценат","Подарить 10 подарков","🎀",function(){return cnt("gifts_sent")>=10}],
+  ["gift_send_50","Дед Мороз","Подарить 50 подарков","🎅",function(){return cnt("gifts_sent")>=50}],
+  ["gifts_50","Звезда","Получить 50 подарков","⭐",function(){return giftsGot()>=50}],
+  ["gift_kinds_10","Коллекционер","Получить 10 разных подарков","🗃️",function(){return Object.keys(prof.gifts||{}).length>=10}],
+  ["gift_kinds_30","Музей подарков","Получить 30 разных подарков","🏺",function(){return Object.keys(prof.gifts||{}).length>=30}],
+  ["transfer_100","Профи перевода","Перевести 100 раз в переводном","🔄",function(){return cnt("transfers")>=100}],
+  ["poker_hands_500","Король покера","Выиграть 500 раздач в покере","👑",function(){return cnt("poker_hands")>=500}],
+  ["big_pot_10","Крупье","Выиграть 10 банков от 10 000","🎰",function(){return cnt("big_pot")>=10}],
+  ["era_1","Машина времени","Сыграть колодой из «Эпох»","⏳",function(){return Object.keys(prof.counters).filter(function(k){return k.indexOf("era_")==0}).length>=1}],
+  ["era_5","Путешественник во времени","Сыграть колодами 5 разных эпох","🧭",function(){return Object.keys(prof.counters).filter(function(k){return k.indexOf("era_")==0}).length>=5}],
+  ["era_15","Хроникёр","Сыграть колодами 15 разных эпох","🗺️",function(){return Object.keys(prof.counters).filter(function(k){return k.indexOf("era_")==0}).length>=15}],
+  ["era_38","Сквозь века","Сыграть колодами всех 38 эпох","🌌",function(){return Object.keys(prof.counters).filter(function(k){return k.indexOf("era_")==0}).length>=38}],
+  ["polish_queen_10","Королева бала","Закрыть кон дамой 10 раз","💃",function(){return cnt("polish_queen")>=10}],
+  ["fool_aces_5","Невезучий","Остаться в дураках с тузом 5 раз","🙈",function(){return cnt("fool_aces")>=5}]];
 function checkAch(){ACH.forEach(function(a){if(!prof.achievements[a[0]]&&a[4]()){prof.achievements[a[0]]=Date.now();setTimeout(function(){toast("🏅 Достижение: "+a[1]);sfx("win")},900)}})}
 // ---------------- вкладки профиля ----------------
 var profTab=0;
@@ -510,7 +674,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
 var ws=null, lobby=null, st=null, wantOpen=false, sel=null, bubbles={}, lastHand="", lastSeq=-1, reconnectTry=0;
 
-function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.remove("on");$(id).classList.add("on");if(id=="setup"){setTab(profTab);updCoins();$("setupBack").style.visibility=me.name?"visible":"hidden"}if(id=="online")loadOnline();if((id=="rooms"||id=="online")&&pendingRoom&&me.name&&ONLINE){var pr=pendingRoom;pendingRoom=null;setTimeout(function(){joinOnline(pr)},0)}if(id=="rooms"){loadRooms();updCoins();
+ZhukBg.init();ZhukBg.panel($("menuBg"));
+function show(id){ZhukBg.hide(id=="game");var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.remove("on");$(id).classList.add("on");if(id=="setup"){setTab(profTab);updCoins();$("setupBack").style.visibility=me.name?"visible":"hidden"}if(id=="online")loadOnline();if((id=="rooms"||id=="online")&&pendingRoom&&me.name&&ONLINE){var pr=pendingRoom;pendingRoom=null;setTimeout(function(){joinOnline(pr)},0)}if(id=="rooms"){loadRooms();updCoins();
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);var standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;$("installHint").style.display=ios&&!standalone?"block":"none"}
   var andr=/Android/i.test(navigator.userAgent)&&!window.KZ_PWA&&!/wv\)/.test(navigator.userAgent);var hs=document.querySelectorAll(".andHint");for(var j=0;j<hs.length;j++)hs[j].style.display=andr?"block":"none"}
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
@@ -578,8 +743,8 @@ function normOnline(t){t=String(t||"").trim();var m=t.match(/[?#&]online=([^&#\s
 function setOnline(u){ONLINE=u;store.set("kz_online",u)}
 function onlineSet(){var u=normOnline($("onlineIn").value);if(!u){toast("Вставьте ссылку");return}setOnline(u);$("onlineIn").value="";loadOnline()}
 function onlineInvite(){return ONLINE.indexOf("https://")==0?KZ_WEB+"?online="+encodeURIComponent(ONLINE)+"&room="+onlineRoom:ONLINE+"/?room="+onlineRoom}
-function shareInvite(){var u=onlineInvite(),t="♠ Заходи ко мне за стол в «Козырь» ("+(lobby?lobby.roomName:"онлайн")+"): дурак и покер. Открой ссылку — работает на iPhone, Android и ПК:";
-  if(navigator.share)navigator.share({title:"Козырь",text:t,url:u}).catch(function(){});else copyText(t+" "+u)}
+function shareInvite(){var u=onlineInvite(),t="♠ Заходи ко мне за стол в «Жучий Козырь» ("+(lobby?lobby.roomName:"онлайн")+"): дурак и покер. Открой ссылку — работает на iPhone, Android и ПК:";
+  if(navigator.share)navigator.share({title:"Жучий Козырь",text:t,url:u}).catch(function(){});else copyText(t+" "+u)}
 function copyText(t){try{navigator.clipboard.writeText(t).then(function(){toast("Скопировано")},function(){prompt("Скопируйте:",t)})}catch(e){prompt("Скопируйте:",t)}}
 /** Свежий адрес сервера: его пишет «Козырь-онлайн» в update-info.json на Яндекс.Диске (адрес туннеля меняется при перезапуске). */
 function discoverOnline(cb){
@@ -691,7 +856,7 @@ function onMsg(m){
   switch(m.t){
     case "ping":send({t:"pong"});break;
     case "welcome":if(!st)show("lobby");break;
-    case "lobby":lobby=m.info;if(!lobby.started){st=null;show("lobby");renderLobby()}else if(st)render();break;
+    case "lobby":lobby=m.info;swapCheck();if(!lobby.started){st=null;show("lobby");renderLobby()}else if(st)render();break;
     case "state":if(m.seq>=lastSeq){lastSeq=m.seq;track(st,m);st=m;if(!$("game").classList.contains("on")){show("game");keepAwake()}render()}break;
     case "emote":sfx("pop");bubble(m.seat,m.img?null:m.emoji,m.img);break;
     case "chat":gotChat(m);break;
@@ -726,7 +891,7 @@ function renderLobby(){
     var d=document.createElement("div");d.className="pos";d.style.left=x+"px";d.style.top=y+"px";
     d.innerHTML=s?(avHtml(s,s.id==me.id?"act":"")+'<div>'+esc(s.name)+(s.id==me.id?" (вы)":"")+'</div>'):'<div class="free">'+(pos+1)+'</div><div class="dim">свободно</div>';
     if(s)d.firstChild.style.margin="0 auto";
-    (function(p){d.onclick=function(){send({t:"sit",pos:p})}})(pos);sp.appendChild(d)}
+    (function(p,q){d.onclick=function(){if(q&&!q.bot&&q.id!=me.id)askSwap(p);else send({t:"sit",pos:p})}})(pos,s);sp.appendChild(d)}
   var admin=isAdmin();
   $("lobbyList").innerHTML=lobby.seats.map(function(s,i){return '<div class="row" style="margin:4px 0">'+avHtml(s,"")+'<div style="flex:1"><b>'+esc(s.name)+'</b><div class="dim">'+(s.host?"хост":s.bot?"бот":"игрок")+'</div></div>'+(admin&&!s.host?'<span style="color:var(--danger);font-size:22px;padding:6px" onclick="admin(\'remove\',null,'+i+')">✕</span>':"")+'</div>'}).join("");
   if(onlineRoom){var ou=onlineInvite();$("inviteUrl").innerHTML=esc(ou)+'<br><button style="margin-top:6px;padding:8px 12px;font-size:14px" onclick="shareInvite()">📤 Позвать друзей</button> <button class="sec" style="margin-top:6px;padding:8px 12px;font-size:14px" onclick="copyText(onlineInvite())">📋 Скопировать</button>';
@@ -744,12 +909,14 @@ function seg(label,opts,cur,fn){return '<div class="dim" style="margin:8px 0 4px
 function setS(path,val){var s=JSON.parse(JSON.stringify(lobby.settings));if(!s.kozel)s.kozel={limit:12,timerSec:0,stake:0};var p=path.split(".");var o=s;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val;admin("settings",s)}
 window.sType=function(v){setS("type",v)};window.sMode=function(v){setS("durak.mode",v)};window.sDeck=function(v){setS("durak.deckSize",v)};
 window.sThrow=function(v){setS("durak.throwIn",v)};window.sStake=function(v){setS(lobby.settings.type=="KOZEL"?"kozel.stake":"durak.stake",v)};window.sTimer=function(v){setS({POKER:"poker",KOZEL:"kozel"}[lobby.settings.type]?({POKER:"poker",KOZEL:"kozel"}[lobby.settings.type]+".timerSec"):"durak.timerSec",v)};
-window.sLimit=function(v){setS("kozel.limit",v)};
+window.sLimit=function(v){setS("kozel.limit",v)};window.sSix=function(v){setS("kozel.six",v)};window.sKPl=function(v){setS("kozel.players",v)};window.sKTeam=function(v){setS("kozel.teams",v)};window.sKSh=function(v){setS("kozel.shamaiPoints",v)};
 window.sStack=function(v){setS("poker.startStack",v)};window.sBlind=function(v){setS("poker.smallBlind",v)};window.sRebuy=function(v){setS("poker.rebuy",v)};
 function adminHtml(s){
   var h='<div class="panel"><h2>Вы хост этого стола</h2>'+seg("Игра",[["DURAK","Дурак"],["POKER","Покер"],["KOZEL","Козёл"]],s.type,"sType");
-  if(s.type=="KOZEL"){var k=s.kozel||{limit:12,timerSec:0,stake:0};h+=seg("Штраф до (козлы)",[[6,"6"],[12,"12"],[24,"24"]],k.limit,"sLimit")+seg("Ставка",[[0,"без"],[100,"100"],[500,"500"],[1000,"1000"]],k.stake,"sStake")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],k.timerSec,"sTimer")+
-    '<div class="dim" style="margin-top:6px">Вчетвером, двое на двое: напарник напротив. Не хватает игроков — место займёт бот.</div>'}
+  if(s.type=="KOZEL"){var k=s.kozel||{limit:12,timerSec:0,stake:0};h+=seg("Вариант",[[false,"9 карт, 2 на 2"],[true,"6 карт, шамаи"]],!!k.six,"sSix");
+    if(k.six)h+=seg("Игроков",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],k.players||4,"sKPl")+seg("Как играть",[[true,"командами"],[false,"каждый за себя"]],k.teams!==false,"sKTeam")+seg("Шамаи (6♣ 6♠)",[[false,"не считать"],[true,"по 12 очков"]],!!k.shamaiPoints,"sKSh");
+    h+=seg("Штраф до (козлы)",[[6,"6"],[12,"12"],[24,"24"]],k.limit,"sLimit")+seg("Ставка",[[0,"без"],[100,"100"],[500,"500"],[1000,"1000"]],k.stake,"sStake")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],k.timerSec,"sTimer")+
+    '<div class="dim" style="margin-top:6px">'+(k.six?"По 6 карт, добор из колоды. Шамаи 6♣ и 6♠ старше всех и за любую масть. Ход сборкой одной масти — отвечают столько же. Молотку (6 карт одной масти) можно бросить вне очереди. Не хватает игроков — боты.":"Вчетвером, двое на двое: напарник напротив. Не хватает игроков — место займёт бот.")+'</div>'}
   else if(s.type=="DURAK"){h+=seg("Вид",[["PODKIDNOY","Подкидной"],["PEREVODNOY","Переводной"],["POLSKIY","Польский"]],s.durak.mode,"sMode");
     if(s.durak.mode!="POLSKIY"){h+=seg("Колода",[[24,"24"],[36,"36"],[52,"52"]],s.durak.deckSize,"sDeck")+seg("Подкидывают",[["ALL","Все"],["NEIGHBORS","Соседи"]],s.durak.throwIn,"sThrow")}
     h+=seg("Банк кона",[[0,"без"],[100,"100"],[500,"500"],[1000,"1000"]],s.durak.stake,"sStake")+seg("Таймер",[[0,"нет"],[15,"15с"],[30,"30с"],[60,"60с"]],s.durak.timerSec,"sTimer")}
@@ -757,7 +924,7 @@ function adminHtml(s){
   h+='<div class="row" style="margin-top:12px"><button class="sec" style="flex:1" onclick="admin(\'bot\')">+ Бот</button><button style="flex:2" '+(lobby.seats.length<2&&s.type!="KOZEL"?"disabled":"")+' onclick="admin(\'start\')">Начать игру</button></div></div>';
   return h;
 }
-function lobbyTitle(s){if(s.type=="POKER")return "Покер (Техасский холдем)";if(s.type=="KOZEL")return "Козёл (двое на двое)"+(stakeOf(s)?(" · ставка "+stakeOf(s)+" 🪙"):"");var m={PODKIDNOY:"подкидной",PEREVODNOY:"переводной",POLSKIY:"польский"}[s.durak.mode];return "Дурак "+m+(s.durak.stake?(" · банк кона "+s.durak.stake+" 🪙"):"")}
+function lobbyTitle(s){if(s.type=="POKER")return "Покер (Техасский холдем)";if(s.type=="KOZEL")return (s.kozel&&s.kozel.six?"Козёл с шамаями ("+(s.kozel.players||4)+")":"Козёл (двое на двое)")+(stakeOf(s)?(" · ставка "+stakeOf(s)+" 🪙"):"");var m={PODKIDNOY:"подкидной",PEREVODNOY:"переводной",POLSKIY:"польский"}[s.durak.mode];return "Дурак "+m+(s.durak.stake?(" · банк кона "+s.durak.stake+" 🪙"):"")}
 
 // ---------------- общие элементы стола ----------------
 // ---------------- тематические колоды (decks/decks.json; картинки — с того же адреса, что и страница)
@@ -790,9 +957,9 @@ function imgSrc(b){return (b.indexOf("UklGR")==0?"data:image/webp;base64,":"data
 function renderDecks(){
   var box=$("deckPick");if(!box)return;var cur=myDeck();
   var opts=[[0,"Классика"]].concat(DECKS.map(function(d,i){return [(6+i)*10,d.name]}));if(myCustom())opts.push([990,"Своя колода"]);
-  box.innerHTML=opts.map(function(o){var th=themeOf(o[0]);
+  box.innerHTML=opts.map(function(o){var th0=themeOf(o[0]),hd=th0&&th0.era&&!(themeOf(o[0]-10)||{}).era?'<div style="width:100%;font-weight:800;margin:10px 0 2px">⏳ Эпохи — от каменного века до космоса</div>':'';return hd+(function(){var th=themeOf(o[0]);
     var bk=dk(o[0]).back;var b=bk?'<div class="card back th" style="--w:30px;background-image:url(decks/'+bk+'/back.webp)"></div>':'<div class="card back" style="--w:30px"></div>';
-    return '<div class="deckopt'+(o[0]==cur||(o[0]==0&&!themeOf(cur)&&cur!=990)?" on":"")+'" onclick="store.set(\'kz_deck\','+o[0]+');renderDecks()">'+b+esc(o[1])+(th?'<div style="color:var(--blue);margin-top:2px" onclick="event.stopPropagation();previewDeck('+o[0]+')">👁 смотреть</div>':'')+'</div>'}).join("");
+    return '<div class="deckopt'+(o[0]==cur||(o[0]==0&&!themeOf(cur)&&cur!=990)?" on":"")+'" onclick="store.set(\'kz_deck\','+o[0]+');renderDecks()">'+b+esc(o[1])+(th?'<div style="color:var(--blue);margin-top:2px" onclick="event.stopPropagation();previewDeck('+o[0]+')">👁 смотреть</div>':'')+'</div>'})()}).join("");
 }
 function cardHtml(c,w,cls,id){
   var d=dk(deckStyleNow());
@@ -818,7 +985,7 @@ function meBar(extra){
   var my=mySeat();var b=bubbles[my];
   $("meBar").innerHTML=avHtml({avatar:me.avatar},(st&&st.pending.indexOf(my)>=0)?"act":"")+'<b>'+esc(me.name)+'</b>'+(extra||"")+'<div style="flex:1"></div>'+(b?'<span style="font-size:24px">'+esc(b.e||"🖼")+'</span>':"")+(chatOn()?(mic?'<div class="ib micOn" onclick="toggleMic()">🎤</div>':"")+'<div class="ib chatBtn" onclick="toggleChat()">💬'+(chatNew?'<i>'+Math.min(9,chatNew)+'</i>':"")+'</div>':"")+'<div class="ib" onclick="toggleEmo()">😀</div>';
 }
-var GIFTS=["🌹","🍺","☕","🍰","🎁","🏆","💎","🍀","🧸","🍾","🎂","💐"];
+var GIFTS=["🌹","🍺","☕","🍰","🎁","🏆","💎","🍀","🧸","🍾","🎂","💐","🌷","🍫","🍩","🍓","🥂","🍕","🧁","🎈","🎉","🌈","🦄","🐶","🐱","🎸","⚽","🎮","🚗","✈️","🛥️","🚀","🏠","💍","👑","🌟"];
 function deckLabel(st){return Math.floor(st/10)==99?"своя колода":(themeOf(st)?themeOf(st).name:"классика")}
 function copyDeck(p){var s=seatInfo(p);copyDeckFrom(s.name,s.deckStyle||0,s.custom)}
 function copyDeckFrom(who,style,custom){if(Math.floor(style/10)==99){if(!custom){toast("У игрока старая версия — колоду он не передал");return}store.set("kz_custom",JSON.stringify(custom))}
@@ -954,6 +1121,22 @@ function render(){
   if(st.paused)overlay('<h2>⏸ Пауза</h2><div class="dim">'+(st.pausedBy>=0?("Поставил(а): "+esc(seatName(st.pausedBy))):"")+'</div><br><button onclick="togglePause()">Продолжить</button>');
 }
 
+// ---- обычный стол «по-настоящему»: деревянный борт, сукно колоды, комната вокруг, персонажи колоды на местах ----
+var FIG2=store.get("kz_fig")!="0";
+function toggleFig(){FIG2=!FIG2;store.set("kz_fig",FIG2?"1":"0");render()}
+function apply2d(){
+  var tb=$("table"),g=$("game"),d=dk(deckStyleNow());if($("figBtn"))$("figBtn").style.background=FIG2?"rgba(255,201,74,.45)":"";
+  tb.style.background="";tb.classList.add("real");var own=store.get("kz_bg");
+  tb.style.backgroundImage="radial-gradient(ellipse at 50% 42%,rgba(255,242,200,.16),rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%),url("+(own||d.table||"")+"),radial-gradient(ellipse at center,#23885a,#136b3e 60%,#0a3f24),linear-gradient(170deg,#9a6a3f,#5c3a1f 35%,#3b2412 65%,#7a4e2b)";
+  if(d.room)g.style.backgroundImage="linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.5) 50%,rgba(0,0,0,.75)),url("+d.room+")";
+  if(!FIG2)return;
+  var th=d.opp||DECKS.filter(function(x){return x.opp})[0];if(!th)return;
+  [].slice.call(tb.querySelectorAll(".seat")).forEach(function(se,k){var w=se.querySelector(".wrap"),av=w&&w.querySelector(".av");if(!av||av.querySelector("img"))return;
+    se.classList.add("hasfig2");if(av.classList.contains("act"))se.classList.add("actf");if(av.classList.contains("out"))se.classList.add("outf");
+    [].slice.call(av.querySelectorAll(".cnt,.ic,.bubble")).forEach(function(x){w.appendChild(x)});
+    w.insertAdjacentHTML("afterbegin",'<img class="fig2" src="decks/'+th.id+'/o'+(k%th.opp)+'.webp">');
+    var y=parseFloat(se.style.top)||0;if(y<70)se.style.top="70px"});
+}
 // ---- 3D-режим (поверх обычной отрисовки) ----
 var MODE3D=store.get("kz_3d")=="1";
 function toggle3d(){MODE3D=!MODE3D;store.set("kz_3d",MODE3D?"1":"0");render()}
@@ -961,7 +1144,8 @@ function apply3d(v){
   var tb=$("table"),g=$("game");$("m3dBtn").style.background=MODE3D?"rgba(255,201,74,.45)":"";
   var on=MODE3D&&window.innerHeight>window.innerWidth;   // в горизонтальном положении — обычный стол
   g.classList.toggle("m3d",on);tb.classList.toggle("t3d",on);$("hand").classList.toggle("fan",on);
-  if(!on){g.style.backgroundImage="";return}
+  if(!on){g.style.backgroundImage="";apply2d();return}
+  tb.classList.remove("real");
   var d3=dk(deckStyleNow()),th=d3.opp;tb.style.background="";
   tb.classList.toggle("noroom",!d3.room&&!store.get("kz_bg"));
   g.style.backgroundImage=d3.room?("linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.5)),url("+d3.room+")"):"";
@@ -1076,6 +1260,7 @@ function renderPolish(v){
 
 // ---- козёл ----
 function renderKozel(v){
+  if(v.six)return renderKozel6(v);
   $("gameTitle").textContent="Козёл · раздача "+v.round;
   var my=v.mySeat,n=v.cards.length,tb=$("table");tb.innerHTML="";var myTurn=st.pending.indexOf(my)>=0;var mt=my>=0?my%2:0;
   placeSeats(tb,opponents(n,my),function(p){var part=my>=0&&p%2==mt;return seatHtml(p,p==v.current&&v.phase=="PLAY"?"act":"",p==v.dealer?"🎴":"",v.cards[p],'<div class="chipb" style="'+(part?"background:#2e7d32;color:#fff":"")+'">'+(part?"напарник":"соперник")+'</div>')});
@@ -1099,6 +1284,52 @@ function renderKozel(v){
       (v.phase=="OVER"?'<div class="dim" style="margin-top:6px">Козлы: '+esc(seatName(lt))+' и '+esc(seatName(lt+2))+'</div><br>'+overButtons():'<div class="dim" style="margin-top:6px">Следующая раздача через пару секунд…</div>'))}
   else if(!st.paused)autoOv();
 }
+// шестикарточный с шамаями: сборки (несколько карт), добор из колоды, молотка
+var K6SEL=[],K6KEY="";
+function shamai(k){return k.r==6&&(k.s=="C"||k.s=="S")}
+function renderKozel6(v){
+  $("gameTitle").textContent="Козёл с шамаями · раздача "+v.round;
+  var my=v.mySeat,n=v.cards.length,tb=$("table");tb.innerHTML="";var myTurn=st.pending.indexOf(my)>=0&&my==v.current;
+  var key=v.round+":"+v.leader+":"+v.need+":"+v.sets.map(function(x){return x.length}).join("");if(key!=K6KEY){K6KEY=key;K6SEL=[]}
+  K6SEL=K6SEL.filter(function(k){return has(v.hand,k)});
+  function side(p){return v.teams?p%2:p}var ms=my>=0?side(my):0,sides=v.points.length;
+  function sideName(s){return v.teams?(s==ms?"Мы":"Они"):(s==my?"Вы":seatName(s))}
+  placeSeats(tb,opponents(n,my),function(p){var part=v.teams&&my>=0&&side(p)==ms;
+    return seatHtml(p,p==v.current&&v.phase=="PLAY"?"act":"",p==v.dealer?"🎴":"",v.cards[p],'<div class="chipb" style="'+(part?"background:#2e7d32;color:#fff":"")+'">'+(part?"напарник":(v.teams?"соперник":"штраф "+(v.penalty[p]|0)))+'</div>')});
+  var c=document.createElement("div");c.className="center";
+  var W=230,H=170,ring='<div style="position:relative;width:'+W+'px;height:'+H+'px">';
+  v.sets.forEach(function(cs,p){if(!cs||!cs.length)return;var rel=my>=0?(p-my+n)%n:p;var a=Math.PI/2+rel*2*Math.PI/n;
+    var w=cs.length>3?30:40,x=W/2+(W/2-40)*Math.cos(a),y=H/2+(H/2-32)*Math.sin(a),win=p==(v.trickWinner!=null?v.trickWinner:v.best);
+    ring+='<div style="position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%);display:flex">'+cs.map(function(k,i){return '<div style="margin-left:'+(i?-w*0.55:0)+'px">'+cardHtml(k,w,"appear"+(win?" glow":""))+'</div>'}).join("")+'</div>'});
+  ring+='</div>';
+  var tr='<div style="position:absolute;left:6px;bottom:6px;text-align:center">'+(v.trumpCard?cardHtml(v.trumpCard,34,v.deckCount?"":"dimc"):"")+'<div style="font-size:11px;font-weight:700;color:'+(red(v.trumpSuit)?"#ff8a80":"#fff")+'">козырь '+SUIT[v.trumpSuit]+' · колода '+v.deckCount+'</div></div>';
+  var worst=Math.max.apply(null,v.penalty);
+  var sc='<div onclick="kzKozScore()" style="position:absolute;right:8px;bottom:8px;text-align:right;cursor:pointer"><b style="color:var(--gold);font-size:13px">'+(v.teams?"Мы: "+v.penalty[ms]+" · Они: "+v.penalty[1-ms]:"Мой штраф: "+(v.penalty[ms]|0)+" · макс. "+worst)+'</b><div class="dim" style="font-size:11px">штраф до '+v.limit+' ▸</div></div>';
+  c.innerHTML=ring;tb.appendChild(c);var x=document.createElement("div");x.innerHTML=tr+sc;while(x.firstChild)tb.appendChild(x.firstChild);
+  function word(k){return k==1?"карта":(k<5?"карты":"карт")}
+  $("hint").textContent=v.phase!="PLAY"?"":(v.canMolotka&&!myTurn?"У вас молотка! Можно бросить вне очереди":(!myTurn?"Ходит "+seatName(v.current):(v.need==0?"Ваш ход: карта или сборка одной масти (шамай — за любую)":"Отвечайте: "+v.need+" "+word(v.need)+", в масть хода")));
+  $("hint").style.visibility=$("hint").textContent?"visible":"hidden";
+  function go(cs){act(cs.length==1?{t:"k_play",card:cs[0]}:{t:"k_many",cards:cs});K6SEL=[]}
+  var b=[];if(v.phase=="PLAY"){if(v.canMolotka)b.push(["🔨 Молотка!","red",function(){go(v.hand)}]);
+    if(myTurn&&v.need!=1)b.push([K6SEL.length?"Ходить ("+K6SEL.length+")":"Выберите карты","green",function(){if(!K6SEL.length||(v.need&&K6SEL.length!=v.need)){toast(v.need?"Нужно "+v.need+" "+word(v.need):"Выберите карты");return}go(K6SEL)}])}
+  setBtns(b);
+  meBar('<span class="chipb">'+(v.teams?"взятки "+v.tricks[ms]+":"+v.tricks[1-ms]+" · очки "+v.points[ms]+":"+v.points[1-ms]:"мои взятки "+(v.tricks[ms]|0)+" · очки "+(v.points[ms]|0))+'</span>');
+  renderHand(v.hand,{cls:function(k){return has(K6SEL,k)?"glow k6sel":(shamai(k)?"k6sh":"")},tap:function(k){
+    if(!has(v.canPlay,k)){toast(!myTurn?"Сейчас не ваш ход":"Эту карту сейчас нельзя");return}
+    if(v.need==1){go([k]);return}
+    var i=-1;K6SEL.forEach(function(q,j){if(q.r==k.r&&q.s==k.s)i=j});
+    if(i>=0)K6SEL.splice(i,1);else if(!v.need||K6SEL.length<v.need)K6SEL.push(k);render()}});
+  window.kzKozScore=function(){overlay(kozScore6(v,ms,sideName)+'<br><button class="sec" onclick="overlay(\'\')">Закрыть</button>')};
+  if(v.phase=="ROUND_END"||v.phase=="OVER"){var lt=v.loserTeam;
+    var goats=v.teams?v.sets.map(function(_,p){return p}).filter(function(p){return p%2==lt}).map(function(p){return esc(seatName(p))}).join(" и "):esc(seatName(lt));
+    overlay('<h2 style="color:var(--gold)">'+(v.phase=="OVER"?(lt==ms?(v.teams?"Мы — козлы 🐐":"Вы — козёл 🐐"):"Победа! 🏆"):"Раздача "+v.round+" сыграна")+'</h2>'+kozScore6(v,ms,sideName)+
+      (v.phase=="OVER"?'<div class="dim" style="margin-top:6px">'+(v.teams?"Козлы: ":"Козёл: ")+goats+'</div><br>'+overButtons():'<div class="dim" style="margin-top:6px">Следующая раздача через пару секунд…</div>'))}
+  else if(!st.paused)autoOv();
+}
+function kozScore6(v,ms,nm){var ord=v.points.map(function(_,i){return i}).sort(function(a,b){return (a==ms?-1:a)-(b==ms?-1:b)});
+  return '<div class="dim" style="text-align:right">очки раздачи · штраф (до '+v.limit+')</div>'+ord.map(function(t){var lp=(v.lastPenalty||[])[t]|0;
+    return '<div class="row" style="justify-content:space-between;gap:20px"><span>'+esc(nm(t))+'</span><span>'+v.points[t]+' очк.</span><b style="color:'+(lp?"#ff8a80":"#fff")+'">'+v.penalty[t]+(lp?" (+"+lp+")":"")+'</b></div>'}).join("")+
+    (v.double?'<div style="color:var(--gold);margin-top:4px">Следующая раздача — вдвойне!</div>':"")}
 function kozScore(v,mt){function row(t,nm){var lp=(v.lastPenalty||[0,0])[t];return '<div class="row" style="justify-content:space-between;gap:20px"><span>'+nm+'</span><span>'+v.points[t]+' очк.</span><b style="color:'+(lp?"#ff8a80":"#fff")+'">'+v.penalty[t]+(lp?" (+"+lp+")":"")+'</b></div>'}
   return '<div class="dim" style="text-align:right">очки раздачи · штраф (до '+v.limit+')</div>'+row(mt,"Мы")+row(1-mt,"Они")+(v.double?'<div style="color:var(--gold);margin-top:4px">Следующая раздача — вдвойне!</div>':"")}
 
@@ -1136,9 +1367,22 @@ function renderPoker(v){
   if(v.street=="OVER")overlay('<h2 style="color:var(--gold)">'+(v.winner==my?"Вы выиграли! 🏆":"Победитель: "+esc(seatName(v.winner))+" 🏆")+'</h2>'+overButtons());
   else if(!st.paused)autoOv();
 }
+// ---- обмен местами (в лобби и между партиями) ----
+function askSwap(pos){if(!lobby)return;var q=null;lobby.seats.forEach(function(x){if(x.pos==pos)q=x});if(!q)return;
+  if(!lobby.swap){toast("Хост на старой версии — обновите приложение у хоста");return}
+  send({t:"swap_ask",pos:pos});if(!q.bot)toast("Предложение отправлено: "+q.name)}
+function swapCheck(){var d=$("swapDlg");if(!d){d=document.createElement("div");d.id="swapDlg";document.body.appendChild(d)}
+  var o=null;(lobby&&lobby.swaps||[]).forEach(function(x){if(x.to==me.id)o=x});
+  if(!o){d.innerHTML="";return}var who="Игрок";lobby.seats.forEach(function(x){if(x.id==o.from)who=x.name});
+  d.innerHTML='<div class="overlay" style="z-index:60"><div class="box"><h2>🔄 Обмен местами</h2><div>'+esc(who)+' предлагает поменяться с вами местами за столом.'+(lobby.started?' Пересядете со следующей партии.':'')+'</div><br><div class="row"><button class="sec" onclick="swapReply(\''+o.from+'\',false)">Нет</button><button onclick="swapReply(\''+o.from+'\',true)">Поменяться</button></div></div></div>'}
+function swapReply(from,ok){send({t:"swap_reply",from:from,ok:ok});lobby.swaps=(lobby.swaps||[]).filter(function(x){return !(x.from==from&&x.to==me.id)});swapCheck()}
+function swapMenu(){if(!lobby)return;var h='<div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">';
+  lobby.seats.forEach(function(x){if(x.id!=me.id)h+='<button class="sec" style="padding:8px 10px;font-size:14px" onclick="askSwap('+x.pos+');$(\'swapList\').innerHTML=\'\'">'+(x.bot?"🤖 ":"")+esc(x.name)+'</button>'});
+  $("swapList").innerHTML=h+'</div>'}
+function swapBtn(){return lobby&&lobby.swap&&lobby.seats.filter(function(x){return !x.bot}).length>=2?'<div style="margin-bottom:8px"><button class="sec" style="font-size:14px;padding:8px 12px" onclick="swapMenu()">🔄 Поменяться местами</button><div id="swapList"></div></div>':""}
 function overButtons(){
-  if(isAdmin())return '<button onclick="admin(\'next\')">Ещё партию</button> <button class="sec" onclick="admin(\'lobby\')">В лобби</button>';
-  return '<div class="dim">Ждём, пока хост начнёт новую партию…</div><br><button class="sec" onclick="leave()">Выйти</button>';
+  if(isAdmin())return swapBtn()+'<button onclick="admin(\'next\')">Ещё партию</button> <button class="sec" onclick="admin(\'lobby\')">В лобби</button>';
+  return swapBtn()+'<div class="dim">Ждём, пока хост начнёт новую партию…</div><br><button class="sec" onclick="leave()">Выйти</button>';
 }
 function raiseDlg(v){
   var mn=v.minRaiseTo,mx=v.maxRaiseTo,cl=function(x){return Math.max(mn,Math.min(mx,x))};
