@@ -214,10 +214,11 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <details id="otherApps" style="margin-top:16px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px">
       <summary style="font-weight:700;cursor:pointer">★ Другие приложения разработчика</summary>
       <div id="otherList" style="margin-top:8px"></div>
+      <div style="padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.12)"><a href="https://zhuiko.pro/privacy-apps.html" target="_blank" rel="noopener" style="color:var(--gold)">Политика конфиденциальности</a> &nbsp; <a href="https://zhuiko.pro/terms.html" target="_blank" rel="noopener" style="color:var(--gold)">Условия использования</a></div>
     </details>
     <script>
     (function(){ // список программ Сани Жука: из общего update-info.json (ключ catalog), иначе встроенный
-      var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "folder": "", "package": "ru.avitotoolkit.pro", "win_id": "6F1B7C2E-4A8D-4C1E-9B5A-A71C0D2E3F21", "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "Жук Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA", "win_id": "6E2F9C14-3A7B-4D58-B1E0-8C4F27D9A6B3"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA", "win_id": "B3D41E8A-7C25-4F0B-9E61-5A2C8D7F1E43"}, {"key": "zhuk_grafika", "name": "Графика от Жука", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA", "package": "ru.zhuk.grafika", "win_id": "AD7E7341-D99B-4177-8BAC-7193FB50D3DB"}, {"key": "zhuk_english", "name": "English с Жуком", "text": "Английский для всей семьи — бесплатно", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw", "package": "ru.zhuk.english", "win_id": "B7C4E2A9-5D13-4F6E-9A82-3E1D7C5B9F40"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ", "package": "ru.zhuk.vpn", "win_id": "5E2B7C91-3D4F-4A6B-8C1E-9F0A2D7B6C35"}, {"key": "kozyr", "name": "Жучий Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/proekty/kozyr/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.kozyr.cards", "upd": "update-info.json"}, {"key": "casino", "name": "Жучье Казино", "text": "Слоты, рулетка, видеопокер и блэкджек на игровые монеты", "site": "", "pc": false, "android": true, "folder": "https://disk.yandex.ru/d/cXV0uHcvnpufew/Casino", "package": "ru.kozyr.casino", "upd": "update-info.json"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.sanyazhuk.zhuchiyroy", "upd": "roy-update.json"}, {"key": "guitar", "name": "Жучья Гитара", "text": "Тюнер, аккорды и песни для гитары", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.guitar", "upd": "guitar-update.json"}, {"key": "emulator", "name": "Эмулятор от Жука", "text": "Телефон Android на компьютере и компьютер на телефоне", "site": "", "pc": true, "android": false, "folder": "https://yadi.sk/d/nW4rXKMehh_Thg", "package": "pro.zhuiko.zhuchiy", "upd": "emulator-update.json"}, {"key": "malysh", "name": "Малыш Жучок", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/proekty/kalendar-malysha/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ", "package": "ru.malysh.calendar", "upd": "update-info.json"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw", "package": "ru.jyk.launcher", "upd": "update-info.json"}, {"key": "screen_translator", "name": "Жук Переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/proekty/ekrannyj-perevodchik/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ", "package": "pro.zhuiko.screentranslator", "upd": "update-info.json"}, {"key": "book_reader", "name": "Читалка у Жука", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw", "package": "com.example.bookreader", "upd": "update-info.json"}, {"key": "family_notes", "name": "Жучьи Заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g", "package": "ru.family.notes", "upd": "update-info.json"}];
+      var FB = [{"key": "kap", "name": "КАП", "text": "Программа-«комбайн» для авитолога: автозагрузка, кабинет Авито, ставки, отчёты", "site": "https://zhuiko.pro", "pc": true, "android": true, "folder": "", "package": "ru.avitotoolkit.pro", "win_id": "6F1B7C2E-4A8D-4C1E-9B5A-A71C0D2E3F21", "url_pc": "https://yadi.sk/d/HZG8saU6Z5Mobg", "url_android": "https://yadi.sk/d/sCVzE_-JafL7ng"}, {"key": "island", "name": "Жук Остров", "text": "Виджеты музыки и погоды наверху экрана компьютера", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": false, "folder": "https://yadi.sk/d/j2wlCrEpHToUaA", "win_id": "6E2F9C14-3A7B-4D58-B1E0-8C4F27D9A6B3"}, {"key": "recorder", "name": "КАП · Запись экрана", "text": "Запись экрана и звука в пару кликов", "site": "", "pc": true, "android": false, "folder": "https://yadi.sk/d/BFmmmOOV1xLujA", "win_id": "B3D41E8A-7C25-4F0B-9E61-5A2C8D7F1E43"}, {"key": "zhuk_grafika", "name": "Графика от Жука", "text": "Коллажи, открытки, инфографика — бесплатно", "site": "https://zhuiko.pro/besplatno/", "pc": true, "android": true, "folder": "https://yadi.sk/d/gflQ7V-eRZkSHA", "package": "ru.zhuk.grafika", "win_id": "AD7E7341-D99B-4177-8BAC-7193FB50D3DB"}, {"key": "zhuk_english", "name": "English с Жуком", "text": "Английский для всей семьи — бесплатно", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/IHLhrAQb4orGsw", "package": "ru.zhuk.english", "win_id": "B7C4E2A9-5D13-4F6E-9A82-3E1D7C5B9F40"}, {"key": "zhuk_vpn", "name": "Жук VPN", "text": "Свой VPN для семьи: заблокированное — через VPN, российское — напрямую", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/VObAlwpcIoZAsQ", "package": "ru.zhuk.vpn", "win_id": "5E2B7C91-3D4F-4A6B-8C1E-9F0A2D7B6C35"}, {"key": "kozyr", "name": "Жучий Козырь", "text": "Карточные игры с друзьями: по Wi-Fi и через интернет", "site": "https://zhuiko.pro/proekty/kozyr/", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.kozyr.cards", "upd": "update-info.json"}, {"key": "casino", "name": "Жучье Казино", "text": "Слоты, рулетка, видеопокер и блэкджек на игровые монеты", "site": "", "pc": false, "android": true, "folder": "https://disk.yandex.ru/d/cXV0uHcvnpufew/Casino", "package": "ru.kozyr.casino", "upd": "update-info.json"}, {"key": "roy", "name": "Жучий Рой", "text": "Игра: герои против роя жуков, вместе с друзьями", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.sanyazhuk.zhuchiyroy", "upd": "roy-update.json"}, {"key": "masterskaya", "name": "Книжная мастерская", "text": "Пишите книгу: главы, герои, озвучка, вёрстка и печать", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/jVGyQEx0DdmXkQ", "package": "ru.kniga.app", "upd": "masterskaya-update.json"}, {"key": "neyro", "name": "Нейро Жук", "text": "Уроки по нейросетям: повесть, задачи и генератор запросов", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.neyrozhuk", "upd": "neyrozhuk-update.json"}, {"key": "guitar", "name": "Жучья Гитара", "text": "Тюнер, аккорды и песни для гитары", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/cXV0uHcvnpufew", "package": "ru.zhuiko.guitar", "upd": "guitar-update.json"}, {"key": "emulator", "name": "Эмулятор от Жука", "text": "Телефон Android на компьютере и компьютер на телефоне", "site": "", "pc": true, "android": true, "folder": "https://yadi.sk/d/nW4rXKMehh_Thg", "package": "pro.zhuiko.zhuchiy", "upd": "emulator-update.json"}, {"key": "malysh", "name": "Малыш Жучок", "text": "Упражнения и советы по возрасту, сон и кормление", "site": "https://zhuiko.pro/proekty/kalendar-malysha/", "pc": false, "android": true, "folder": "https://yadi.sk/d/czV0Q6lH67JcGQ", "package": "ru.malysh.calendar", "upd": "update-info.json"}, {"key": "launcher", "name": "Жучий Стол", "text": "Удобный рабочий стол для Android: папки, панели, резервные копии", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/zFk6SbzXdykFSw", "package": "ru.jyk.launcher", "upd": "update-info.json"}, {"key": "screen_translator", "name": "Жук Переводчик", "text": "Переводит текст прямо поверх любого приложения", "site": "https://zhuiko.pro/proekty/ekrannyj-perevodchik/", "pc": true, "android": true, "folder": "https://yadi.sk/d/u8OUiiYjnZDvOQ", "package": "pro.zhuiko.screentranslator", "upd": "update-info.json"}, {"key": "book_reader", "name": "Читалка у Жука", "text": "Книги TXT, FB2, EPUB вслух, без интернета", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/mtcxYCBf8JP8rw", "package": "com.example.bookreader", "upd": "update-info.json"}, {"key": "family_notes", "name": "Жучьи Заметки", "text": "Общие заметки и задачи для семьи", "site": "", "pc": false, "android": true, "folder": "https://yadi.sk/d/9_jgLpvMDzT02g", "package": "ru.family.notes", "upd": "update-info.json"}];
       function draw(list){ var h=''; list.forEach(function(a){ if(a.key==='kozyr')return;
         var u=a.folder||a.url_android||a.url_pc||'';
         h+='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><b>'+a.name+'</b><div class="dim" style="font-size:12px">'+a.text+'</div>'+
@@ -239,7 +240,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 
 <!-- ============ Столы ============ -->
 <div id="rooms" class="screen">
-  <div class="top"><div class="ib" onclick="show('setup')">👤</div><div class="t">Столы в сети</div><div id="coinsTop" style="color:var(--gold);font-weight:700"></div><div class="ib" onclick="show('online')" title="Онлайн">🌐</div><div class="ib" onclick="loadRooms()">⟳</div></div>
+  <div class="top"><div class="ib" onclick="show('setup')">👤</div><div class="t">Столы в сети</div><div id="coinsTop" style="color:var(--gold);font-weight:700"></div><div class="ib" onclick="show('online')" title="Онлайн">🌐</div><div class="ib" onclick="openApps()" title="Другие приложения">★</div><div class="ib" onclick="checkUpd()" title="Проверить обновление">⟳</div></div>
   <div class="scroll">
     <div data-zhuk style="text-align:right;margin-bottom:8px"></div>
     <div id="installHint" class="banner" style="display:none">📲 Добавьте «Жучий Козырь» на экран «Домой»: кнопка «Поделиться» <b>⬆︎</b> внизу Safari → «На экран „Домой“». Появится иконка, игра будет открываться на весь экран.</div>
@@ -434,7 +435,7 @@ var ZhukBg = (function () {
    Кнопка появляется во всех элементах с атрибутом data-zhuk. Сервер — kozyr-cloud (zhuk.mjs в репозитории kozyr).
    Без новых возможностей языка: страницу открывают и старые айфоны. */
 var ZhukId = (function () {
-  var API = "https://kozyr-cloud.netlify.app/api/zhuk/", KEY = "zhuk_id", o = { app: "kozyr" }, me = null, busy = false, err = "", won = "", box = null, turn = 0, rolling = false, ask = false, code = "";
+  var API = "https://kozyr-cloud.netlify.app/api/zhuk/", KEY = "zhuk_id", o = { app: "kozyr" }, me = null, busy = false, err = "", won = "", box = null, turn = 0, rolling = false, ask = false, del = false, code = "";
   var COL = ["#3D5AFE", "#00BFA5", "#FFAB00", "#D500F9", "#FF3D00", "#2979FF", "#FFD600", "#546E7A"];
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } }
   function put(k, v) { var d = load(); d[k] = v; try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) { } }
@@ -529,6 +530,11 @@ var ZhukId = (function () {
     c.appendChild(row(btn(d.hide ? "Показать счёт на главном экране" : "Убрать счёт с главного экрана", function () { put("hide", !d.hide); draw() }),
       d.token && !ask ? btn("Выйти", function () { ask = true; draw() }) : null));
     if (ask) c.appendChild(row(text("Выйти из Жук ID здесь?", "color:#fff"), btn("Да", function () { ask = false; me = null; put("token", ""); draw() }), btn("Нет", function () { ask = false; draw() })));
+    if (d.token && !del) c.appendChild(row(btn("Удалить Жук ID", function () { del = true; draw() })));
+    if (d.token && del) {
+      c.appendChild(text("Удалить Жук ID навсегда? Пропадут жучки, входы и профиль «Козыря» во всех программах. Вернуть нельзя.", "color:#FF8A80;margin-top:10px"));
+      c.appendChild(row(btn("Удалить навсегда", function () { del = false; call("delete", { token: d.token, confirm: "delete" }, function () { if (load().token == d.token) { me = null; put("token", ""); put("zhuki", 0) } }) }), btn("Оставить", function () { del = false; draw() })));
+    }
     inn.scrollTop = top;
   }
   function esc(e) { if (e.key == "Escape") close() }
@@ -538,7 +544,7 @@ var ZhukId = (function () {
     var inn = el("div", "background:#101318;color:#fff;border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;text-align:left"); inn.setAttribute("role", "dialog"); inn.setAttribute("aria-label", "Жучки и рулетка");
     box.appendChild(inn); document.body.appendChild(box); document.addEventListener("keydown", esc); draw(); checkin();
   }
-  function close() { if (!box) return false; document.body.removeChild(box); box = null; ask = false; document.removeEventListener("keydown", esc); return true }
+  function close() { if (!box) return false; document.body.removeChild(box); box = null; ask = del = false; document.removeEventListener("keydown", esc); return true }
   return {
     init: function (x) { o = x; pills(); checkin() }, open: open, close: close,
     login: function (t) {   // ключ от «Жучьего Стола»; жучки гостя, который был здесь до этого, переносим
@@ -753,17 +759,20 @@ function loggedIn(d){
 function afterLogin(){flushCloud();updCoins();setTab(4)}
 function accAuth(kind){var e=($("accEmail").value||"").trim(),p=$("accPass").value||"";if(!e||!p){toast("Введите почту и пароль");return}
   $("accMsg").textContent="Секунду…";api(kind,{email:e,password:p,name:me.name,playerId:me.id,profile:profOut(),platform:platform()},loggedIn)}
+function accDelete(){if(!acc||!confirm("Удалить аккаунт навсегда? Пропадут профиль, статистика, монеты и жучки. Вернуть нельзя."))return;
+  api("zhuk/delete",{token:acc.token,confirm:"delete"},function(d){if(d.error)toast(d.error);else accForget("Аккаунт удалён")})}
 function accLogout(){if(!confirm("Выйти из аккаунта? Профиль останется в аккаунте, а на этом устройстве начнётся новый пустой профиль."))return;
-  if(acc)api("logout",{token:acc.token});acc=null;
+  if(acc)api("logout",{token:acc.token});accForget("Вы вышли из аккаунта")}
+function accForget(msg){acc=null;
   ["kz_acc","kz_prof","kz_counted","kz_outbox","kz_name","kz_custom","kz_synced","kz_base"].forEach(function(k){store.set(k,"")});
-  store.set("kz_id","web-"+Math.random().toString(36).slice(2)+Date.now().toString(36));toast("Вы вышли из аккаунта");setTimeout(function(){location.reload()},600)}
+  store.set("kz_id","web-"+Math.random().toString(36).slice(2)+Date.now().toString(36));toast(msg);setTimeout(function(){location.reload()},600)}
 var gcfg=null;
 function renderAccount(){var h;
   if(acc){var t=+store.get("kz_synced")||0;
     h='<div class="panel"><h2>☁️ Аккаунт</h2><div class="srow"><span>Почта</span><b>'+esc(acc.email||"—")+'</b></div>'+(acc.google?'<div class="srow"><span>Google</span><b>привязан ✔</b></div>':'')+
       '<div class="srow"><span>Сохранено на сервере</span><b>'+(t?new Date(t).toLocaleString("ru"):"—")+'</b></div>'+
       '<div class="dim" style="margin-top:6px">Статистика сохраняется после каждой игры. На новом телефоне войдите с той же почтой — профиль вернётся.</div></div>'+
-      '<button class="red" style="width:100%" onclick="accLogout()">Выйти из аккаунта</button>'}
+      '<button class="red" style="width:100%" onclick="accLogout()">Выйти из аккаунта</button><button class="sec" style="width:100%;margin-top:8px" onclick="accDelete()">Удалить аккаунт</button>'}
   else h='<div class="panel"><h2>☁️ Аккаунт</h2><div class="dim" style="margin-bottom:8px">Привяжите профиль к почте — статистика и монеты будут храниться на сервере, и на новом телефоне всё вернётся. Можно войти и с Android-приложения той же почтой.</div>'+
       '<input id="accEmail" type="email" placeholder="Почта" autocomplete="email" style="margin-bottom:8px;user-select:text;-webkit-user-select:text"><input id="accPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" style="user-select:text;-webkit-user-select:text">'+
       '<div class="row" style="margin-top:10px"><button style="flex:1" onclick="accAuth(\'login\')">Войти</button><button class="sec" style="flex:1" onclick="accAuth(\'register\')">Создать аккаунт</button></div>'+
@@ -803,6 +812,22 @@ ZhukBg.init();ZhukBg.panel($("menuBg"));
 function show(id){ZhukBg.hide(id=="game");var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.remove("on");$(id).classList.add("on");if(id=="setup"){setTab(profTab);updCoins();$("setupBack").style.visibility=me.name?"visible":"hidden"}if(id=="online")loadOnline();if((id=="rooms"||id=="online")&&pendingRoom&&me.name&&ONLINE){var pr=pendingRoom;pendingRoom=null;setTimeout(function(){joinOnline(pr)},0)}if(id=="rooms"){loadRooms();updCoins();
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);var standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;$("installHint").style.display=ios&&!standalone?"block":"none"}
   var andr=/Android/i.test(navigator.userAgent)&&!window.KZ_PWA&&!/wv\)/.test(navigator.userAgent);var hs=document.querySelectorAll(".andHint");for(var j=0;j<hs.length;j++)hs[j].style.display=andr?"block":"none"}
+// «Назад» телефона: закрыть окно или вернуться в прошлое меню; с главного — выход со второго нажатия
+var backOn=false;
+function armBack(){if(!backOn){backOn=true;try{history.pushState({kz:1},"")}catch(e){}}}
+function goBack(){var on=document.querySelector(".screen.on"),id=on?on.id:"",home=window.KZ_ONLINE_HERE?"online":"rooms";
+  if($("ovl").innerHTML){if(!ovlSticky)overlay("");return true}
+  if(id=="game"||id=="lobby"){overlay("<h2>Выйти из-за стола?</h2><div class='row'><button class='sec' onclick='overlay(\"\")'>Остаться</button><button onclick='overlay(\"\");leave()'>Выйти</button></div>");return true}
+  if(id=="setup"&&me.name){saveSetup();return true}
+  if(id&&id!="setup"&&id!=home){show(home);return true}
+  return false}
+try{history.replaceState({kz:0},"")}catch(e){}
+addEventListener("popstate",function(e){if(!e.state||e.state.kz!==0)return;backOn=false;if(goBack())armBack();else toast("Нажмите «Назад» ещё раз, чтобы выйти")});
+document.addEventListener("click",armBack,true);
+function openApps(){show("setup");setTab(0);$("otherApps").open=true;$("otherApps").scrollIntoView()}
+function checkUpd(){if(!("serviceWorker" in navigator)||!window.KZ_PWA){location.reload();return}toast("Проверяю…");
+  navigator.serviceWorker.getRegistration().then(function(r){if(!r)throw 0;return r.update().then(function(){var w=r.installing||r.waiting;if(!w){toast("У вас последняя версия");return}
+    toast("Есть новая версия, обновляю…");w.addEventListener("statechange",function(){if(w.state=="activated")location.reload()});if(w.state=="activated")location.reload()})}).catch(function(){toast("Не получилось проверить — нет интернета")})}
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
 function fmt(text){
   var seats=lobby?lobby.seats:[];var my=mySeat();
@@ -909,7 +934,7 @@ function joinOnline(id){if(!me.name){pendingRoom=id;show("setup");return}
   onlineRoom=id;lastSeq=-1;reconnectTry=0;connect()}
 (function(){var q=location.search+location.hash;if(window.KZ_ONLINE_HERE){setOnline(location.origin);var r=q.match(/[?#&]room=([a-z0-9]+)/);if(r)pendingRoom=r[1]}
   else if(/[?#&]online=/.test(q)){var u=normOnline(q);if(u)setOnline(u)}
-  if(/[?&](online|room)=/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
+  if(/[?&](online|room)=/.test(location.search)){try{history.replaceState({kz:0},"",location.pathname)}catch(e){}}})();
 
 // ---------------- сеть ----------------
 var lastMsgAt=0, shortNet=false; // shortNet: WebSocket не проходит — играем короткими запросами

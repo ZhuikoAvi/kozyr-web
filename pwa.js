@@ -10,7 +10,7 @@
  */
 "use strict";
 (function () {
-  var VERSION = "1.37";
+  var VERSION = "1.38";
   var mode = null;          // null | "host" | "guest"
   var hostObj = null, localLink = null, peers = [], pending = null;
   var guestPc = null, guestDc = null;
@@ -481,7 +481,7 @@
   function start() {
     buildHome();
     var h = location.hash;
-    if (h.indexOf("#j=") == 0 || h.indexOf("#r=") == 0) { pendingJoin = h; try { history.replaceState(null, "", location.pathname) } catch (e) {} }
+    if (h.indexOf("#j=") == 0 || h.indexOf("#r=") == 0) { pendingJoin = h; try { history.replaceState({ kz: 0 }, "", location.pathname) } catch (e) {} }
     if (!me.name) show("setup"); else show("rooms");
     // вылетели из-за стола (страницу выгрузили, перезапустили) — возвращаемся сами
     if (pendingJoin === null && me.name) {
