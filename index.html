@@ -228,6 +228,8 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
       draw(FB);
       document.getElementById('otherApps').addEventListener('toggle', function once(){
         this.removeEventListener('toggle', once);
+        if(window.KZ_PC){ var here=document.createElement('div'); here.innerHTML='<b>Жучий Козырь</b> <span style="color:#ffd54a">Вы здесь</span>'; var pcBox=document.createElement('div');
+          ZhukApps(pcBox,'kozyr',KZ_PC).then(function(){ document.getElementById('otherList').replaceChildren(here,pcBox); },function(){}); }
         fetch('https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key='+encodeURIComponent('https://yadi.sk/d/Vt4oWazzfW3ClA'))
           .then(function(r){return r.json()}).then(function(d){return fetch(d.href)}).then(function(r){return r.json()})
           .then(function(j){ if(j.catalog&&j.catalog.length) draw(j.catalog); }).catch(function(){});
@@ -432,6 +434,7 @@ var ZhukBg = (function () {
 /* «Жук ID» для страниц: общие жучки и рулетка. Образец — docs/style/zhuk_id.js в avito-toolkit, копии раскладывает sync.py.
    ZhukId.init({app, game, coins, onCoins, launcher}): app — имя на сервере; game/coins/onCoins — обмен на монеты игры;
    launcher — функция «войти через Жучий Стол», если она есть (Android); ответ страница отдаёт в ZhukId.login(token).
+   google — «войти через Google» (ответ — в ZhukId.google(id_token) или ZhukId.fail(текст)); save(token) — запомнить вход для соседних программ ПК.
    Кнопка появляется во всех элементах с атрибутом data-zhuk. Сервер — kozyr-cloud (zhuk.mjs в репозитории kozyr).
    Без новых возможностей языка: страницу открывают и старые айфоны. */
 var ZhukId = (function () {
@@ -447,7 +450,7 @@ var ZhukId = (function () {
       var r = null; try { r = JSON.parse(x.responseText) } catch (e) { }
       if (!quiet) busy = false;
       if (x.status == 200 && r) {
-        if (r.token) { put("token", r.token); put("day", "") }
+        if (r.token) { put("token", r.token); put("day", ""); if (o.save && path != "guest") o.save(r.token) }
         if (done) done(r); else if (r.token || asked == load().token) take(r);
       } else {
         if (x.status == 401 && asked == load().token) { put("token", ""); me = null }
@@ -523,10 +526,10 @@ var ZhukId = (function () {
       [1, 5, 10].forEach(function (n) { var b = btn(String(n), function () { call("exchange", { token: load().token, app: o.game, zhuki: n }, function (x) { take(x); o.onCoins(x.coins) }) }); if (me.zhuki < n) { b.disabled = true; b.style.opacity = .5 } r.appendChild(b) });
     }
     if (!d.token || me && !me.google && !me.yandex) {
-      if (o.launcher) c.appendChild(row(btn("Войти через другую мою программу", o.launcher)));
-      c.appendChild(text("Вход по коду: в «Жучьем Столе» на телефоне откройте «Жучки» и нажмите «Получить код».", "margin-top:8px"));
+      if (o.launcher || o.google) c.appendChild(row(o.launcher ? btn("Войти через другую мою программу", o.launcher) : null, o.google ? btn("Войти через Google", o.google) : null));
+      c.appendChild(text((o.launcher || o.google ? "Или по коду" : "Вход по коду") + ": в «Жучьем Столе» на телефоне откройте «Жучки» и нажмите «Получить код».", "margin-top:8px"));
       var i = el("input", "font:700 18px system-ui,sans-serif;width:110px;min-height:42px;box-sizing:border-box;text-align:center;border:0;border-radius:10px;background:#101318;color:#fff;margin:0;padding:0 8px"); i.inputMode = "numeric"; i.maxLength = 7; i.placeholder = "6 цифр"; i.value = code; i.setAttribute("aria-label", "Код из «Жучьего Стола»");
-      c.appendChild(row(i, btn("Войти", function () { call("redeem", { code: i.value, link: load().token || "" }, function (x) { code = i.value = ""; take(x) }) })));
+      c.appendChild(row(i, btn("Войти", function () { redeem(i.value) })));
     }
     c.appendChild(row(btn(d.hide ? "Показать счёт на главном экране" : "Убрать счёт с главного экрана", function () { put("hide", !d.hide); draw() }),
       d.token && !ask ? btn("Выйти", function () { ask = true; draw() }) : null));
@@ -546,8 +549,11 @@ var ZhukId = (function () {
     (me.fx || []).forEach(function (f) { c.appendChild(row(text(f.icon + " " + f.name + " до " + new Date(f.until).toTimeString().slice(0, 5) + ": " + f.text, "flex:1;color:" + (f.bad ? "#FF8A80" : "#FFC94D")),
       f.bad ? btn("Снять за " + f.cure, function () { call("cure", { token: t, key: f.key }) }) : null)) });
     (me.shop || []).forEach(function (g) { c.appendChild(row(text(g.text, "flex:1;color:#fff"), btn(g.price + " 🐞", function () { call("buy", { token: t, item: g.item }) }))) });
-    c.appendChild(text("Дело дня здесь: " + ((me.quests || []).filter(function (q) { return q.app == o.app })[0] || { text: "—" }).text + " — +" + me.quest + " 🐞", "margin-top:8px")); return c;
+    var q = (me.quests || []).filter(function (q) { return q.app == o.app })[0];
+    if (q) c.appendChild(text("Дело дня здесь: " + q.text + " — +" + me.quest + " 🐞", "margin-top:8px"));
+    return c;
   }
+  function redeem(c) { call("redeem", { code: c, link: load().token || "" }, function (x) { code = ""; var i = box && box.querySelector("input"); if (i) i.value = ""; take(x) }) }
   function esc(e) { if (e.key == "Escape") close() }
   function open() {
     if (box) return; err = won = "";
@@ -571,7 +577,9 @@ var ZhukId = (function () {
       x.onloadend = function () { var r; try { r = x.status == 200 ? JSON.parse(x.responseText).data || null : undefined } catch (e) { } done(r) };
       x.send(JSON.stringify({ token: t }));
     },
-    init: function (x) { o = x; pills(); checkin() }, open: open, close: close,
+    init: function (x) { o = x; pills(); checkin() }, open: open, close: close, redeem: redeem, signed: function () { return !!load().token },
+    google: function (id) { call("google", { id_token: id, app: o.app, link: load().token || "" }, take) },
+    fail: function (t) { err = t; draw() },
     login: function (t) {   // ключ от «Жучьего Стола»; жучки гостя, который был здесь до этого, переносим
       var old = load().token; if (!t || t == old) return;
       put("token", t); put("day", ""); me = null; err = "";
@@ -579,7 +587,64 @@ var ZhukId = (function () {
     }
   };
 })();
-/*/zhukid*/</script>
+/*/zhukid*/
+/*zhukapps*/
+// «Другие приложения разработчика» на компьютере: видно, что стоит и что можно обновить; галочками — поставить несколько разом.
+// Образец — avito-toolkit/docs/style/zhuk_apps.js, разносит sync.py; копии руками не править.
+// ZhukApps(box, self, call): call("list") → [{key,name,text,site,link,pc,android,have,new,notes}], call("put", "ключ,ключ") — поставить по очереди,
+// call("busy") → {ключ: что происходит, "*": "1", пока очередь не кончилась}, call("open", ключ). Всё делает сама программа, страница передаёт только ключи.
+function ZhukApps(box, self, call) {
+  var L = [], pick = {}, rows = {}, run = false;
+  function mk(t, p) { var e = document.createElement(t); for (var k in p || {}) e[k] = p[k]; for (var i = 2; i < arguments.length; i++) if (arguments[i]) e.append(arguments[i]); return e; }
+  function css(e, s) { e.style.cssText = s; return e; }
+  function act(t, f) { return css(mk("button", { type: "button", textContent: t, onclick: f }), "min-height:40px;padding:6px 14px;margin:0 8px 6px 0"); }
+  function keys() { return L.filter(function (a) { return pick[a.key]; }).map(function (a) { return a.key; }); }
+  function put(ks) {
+    if (run || !ks.length) return;
+    run = true; draw();
+    call("put", ks.join(",")).then(watch, watch);
+  }
+  function watch() {
+    if (!box.isConnected) { run = false; return; }
+    call("busy").then(function (b) {
+      for (var k in rows) rows[k].textContent = b[k] || "";
+      if (b["*"]) { run = true; setTimeout(watch, 700); } else if (run) { run = false; load(b); }
+    }, function () { setTimeout(watch, 2000); });
+  }
+  function draw(said) {
+    rows = {};
+    var n = keys().length, can = L.some(function (a) { return a.new && a.key !== self; });
+    var bar = can && css(mk("div", {}, mk("b", { textContent: run ? "Ставлю по очереди…" : n ? "Отмечено: " + n : "Отметьте галочкой, что поставить" })),
+      "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0");
+    if (bar && n && !run) bar.append(act("Поставить отмеченные", function () { put(keys()); }));
+    box.replaceChildren.apply(box, [bar].concat(L.filter(function (a) { return a.key !== self; }).map(function (a) {
+      var had = a.have != null, where = [a.pc && "компьютер", a.android && "телефон"].filter(Boolean).join(" и "), head = mk("label", {});
+      css(head, "display:flex;gap:8px;align-items:center;min-height:36px");
+      if (a.new) head.append(css(mk("input", { type: "checkbox", checked: !!pick[a.key], disabled: run, onchange: function () { pick[a.key] = this.checked; draw(); } }), "width:20px;height:20px;flex:none"));
+      head.append(mk("b", { textContent: a.name }), mk("span", { textContent: had ? "✓ стоит " + a.have : "" }));
+      var b = css(mk("div", {}), "margin-top:6px");
+      if (a.new) b.append(act(had ? "Обновить до " + a.new : "Установить " + a.new, function () { put([a.key]); }));
+      if (had) b.append(act("Открыть", function () { call("open", a.key); }));
+      else if (!a.new && a.link) b.append(act("Скачать", function () { window.open(a.link, "_blank", "noopener"); }));
+      if (a.site) b.append(act("На сайт", function () { window.open(a.site, "_blank", "noopener"); }));
+      if (run) b.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+      var what = a.notes && mk("details", {}, mk("summary", { textContent: "Что нового" }), css(mk("div", { textContent: a.notes }), "white-space:pre-line"));
+      rows[a.key] = mk("div", { textContent: said && said[a.key] || "" }); rows[a.key].setAttribute("role", "status");
+      return css(mk("div", { className: "zapp" }, head, mk("div", { textContent: a.text + (where ? " (" + where + ")" : "") }), rows[a.key], b, what),
+        "border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:8px 0");
+    })).filter(Boolean));
+  }
+  function load(said) {
+    return call("list").then(function (l) {
+      if (!l || !l.length) throw 0;
+      L = l; pick = {};
+      L.forEach(function (a) { pick[a.key] = a.new && a.have != null && a.key !== self; });   // что можно обновить — отмечено сразу
+      draw(said); watch();
+    });
+  }
+  return load();   // не вышло — страница оставляет свой список со ссылками
+}
+/*/zhukapps*/</script>
 <script>
 "use strict";
 var PROTO = 3;
@@ -728,7 +793,16 @@ function renderAch(){var got=prof.achievements,n=Object.keys(got).length;
   $("tab2").innerHTML='<h2 style="color:var(--gold)">Получено '+n+' из '+ACH.length+'</h2>'+ACH.slice().sort(function(a,b){return (got[b[0]]?1:0)-(got[a[0]]?1:0)}).map(function(a){var at=got[a[0]];
     return '<div class="ach'+(at?" got":"")+'"><div class="i">'+a[3]+'</div><div class="d"><b>'+a[1]+'</b><span>'+a[2]+'</span></div><div class="dim" style="font-size:12px">'+(at?"✓ "+new Date(at).toLocaleDateString("ru"):"○")+'</div></div>'}).join("")}
 function topUp(){prof.coins+=1000;saveProf();sfx("chip");toast("+1000 🪙");if(profTab==1&&$("setup").classList.contains("on"))renderStats();if(lobby)renderLobby();updCoins()}
-ZhukId.init({app:"kozyr",game:"durak",coins:"монет",onCoins:function(n){prof.coins+=n;saveProf();updCoins();toast("+"+n+" 🪙")}});
+/* компьютер: ключ от PcApps.kt (Kozyr.exe) приходит в адресе, гостям по сети его не видно */
+(function(){var m=location.hash.match(/^#pc=([\w-]{20,})$/),k;try{if(m){localStorage.kz_pc=m[1];history.replaceState(null,"",location.pathname+location.search)}k=localStorage.kz_pc}catch(e){k=m&&m[1]}
+  if(!k||location.hostname!=="localhost")return;
+  window.KZ_PC=function(c,a){return fetch("/pc/"+c+"?k="+encodeURIComponent(k)+"&a="+encodeURIComponent(a||"")).then(function(r){return r.json()})};
+})();
+function zhukPcAsk(){KZ_PC("ask").then(function(t){
+  if(!t)return ZhukId.fail("На этом компьютере ещё ни одна моя программа не вошла в Жук ID. Войдите через Google или по коду.");
+  if(confirm("Разрешить «Жучьему Козырю» войти в Жук ID, который уже открыт в других программах Сани Жука на этом компьютере? Жучки станут общими."))ZhukId.login(t)},function(){ZhukId.fail("Программа Kozyr.exe закрыта. Запустите её снова.")})}
+ZhukId.init({launcher:window.KZ_PC?zhukPcAsk:null,save:window.KZ_PC?function(t){KZ_PC("save",t).catch(function(){})}:null,
+  google:window.KZ_PC?function(){KZ_PC("google").then(function(t){t?ZhukId.google(t):ZhukId.fail("Вход через Google не завершён. Попробуйте ещё раз")},function(){ZhukId.fail("Вход через Google не завершён. Попробуйте ещё раз")})}:null,app:"kozyr",game:"durak",coins:"монет",onCoins:function(n){prof.coins+=n;saveProf();updCoins();toast("+"+n+" 🪙")}});
 function updCoins(){$("coinsTop").textContent="🪙"+prof.coins;$("coins").textContent="🪙"+prof.coins;if($("coinsSetup"))$("coinsSetup").textContent="🪙"+prof.coins}
 
 // ---------------- сервер: аккаунт и статистика (Netlify) ----------------
